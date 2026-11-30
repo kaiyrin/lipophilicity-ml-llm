@@ -31,4 +31,4 @@ bootstrap:
   n_boot: 2000        # resampling rounds
   seed: 0             # bootstrap RNG seed, separate from cv.seeds
 
-  
+ reasoning: {n_samples: 5, temperature: 0.8, top_p: 0.95, refine_rounds: 1} 
