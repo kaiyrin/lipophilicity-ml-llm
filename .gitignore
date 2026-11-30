@@ -1,8 +1,7 @@
 #My files
 draft.ipynb
 tests/
-
-
+scripts/check_gemini.py
 # Python
 __pycache__/
 *.py[cod]

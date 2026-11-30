@@ -1,0 +1,14 @@
+For HGB_both, the model achieved an RMSE of 0.6846 on scaffold cross-validation folds and had a prediction RMSE of 0.5453 for training molecule similarities of 0.6 or greater, compared to 0.785 for similarities below 0.6. Meanwhile, grouping near-copy descriptors changed the total number of descriptor groups from 207 to 115, and the top 2 columns held 72.56% of the total positive importance, exceeding the 42.4% held by the top 1 column.
+
+* The RMSE of 0.6846 for HGB_both on scaffold cross-validation folds was lower than the RMSE of 0.707 for HGB_desc and 0.866 for HGB_fp.
+* For HGB_both, the RMSE on predictions with a training molecule similarity of 0.6 or greater was 0.5453.
+* The RMSE for HGB_both on molecules with a training molecule similarity below 0.6 was 0.785.
+* Grouping near-copy descriptors changed the total number of descriptor groups from 207 to 115.
+* The top 2 columns held 72.56% of the total positive importance, exceeding the 42.4% held by the top 1 column.
+* The permutation importance of d_MolLogP was 0.452 with a standard deviation across folds of 0.05384, and its rank by importance was 1.
+
+Limitations (written by hand, not generated):
+- Permutation importance shows which columns the model uses, not what changes logD.
+- Correlated columns can share credit; grouping near-copies reduces this but does not remove it.
+- One dataset and fixed hyperparameters were used.
+- The summary is checked for numbers and comparisons, not for the meaning of every sentence.

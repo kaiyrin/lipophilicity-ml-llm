@@ -1,0 +1,2402 @@
+{
+ "model": "gemini-3.5-flash-lite",
+ "settings": {
+  "n_samples": 5,
+  "temperature": 0.8,
+  "top_p": 0.95,
+  "refine_rounds": 1
+ },
+ "n_facts": 99,
+ "candidates": [
+  {
+   "answer": {
+    "reasoning": "Fix the wording in claim 2 to avoid numbers in words, and adjust claim 5 to remove the word 'least' so that it does not trigger the superlative check.",
+    "claims": [
+     {
+      "text": "For the scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, whereas the mean baseline B0_mean yielded an RMSE of 1.201.",
+      "checks": [
+       {
+        "fact": "rmse.scaffold.HGB_both",
+        "value": 0.6846
+       },
+       {
+        "fact": "rmse.scaffold.B0_mean",
+        "value": 1.201
+       }
+      ]
+     },
+     {
+      "text": "Comparing the model configurations on scaffold folds, HGB_both has a lower error than HGB_desc, with a difference of -0.022 and a 95% bootstrap confidence interval ranging from -0.029 to -0.015.",
+      "checks": [
+       {
+        "fact": "pair.HGB_both_vs_HGB_desc.diff",
+        "value": -0.022
+       },
+       {
+        "fact": "pair.HGB_both_vs_HGB_desc.ci_low",
+        "value": -0.029
+       },
+       {
+        "fact": "pair.HGB_both_vs_HGB_desc.ci_high",
+        "value": -0.015
+       },
+       {
+        "compare": [
+         "pair.HGB_both_vs_HGB_desc.diff",
+         "<",
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "text": "The feature importance is concentrated, with the top 2 columns holding 72.56% of the total positive importance.",
+      "checks": [
+       {
+        "fact": "imp.share_top2",
+        "value": 0.7256
+       },
+       {
+        "compare": [
+         "imp.share_top2",
+         ">",
+         0.5
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Grouping near-copy descriptors changes the total number of descriptor groups from 207 to 115.",
+      "checks": [
+       {
+        "fact": "cluster.n_descriptors",
+        "value": 207
+       },
+       {
+        "fact": "cluster.n_groups",
+        "value": 115
+       },
+       {
+        "compare": [
+         "cluster.n_descriptors",
+         ">",
+         "cluster.n_groups"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "For HGB_both, the RMSE on predictions with a training molecule similarity of 0.6 or greater is 0.5453, while the RMSE on molecules with similarity below 0.6 is 0.785.",
+      "checks": [
+       {
+        "fact": "sim.0.6.rmse_kept",
+        "value": 0.5453
+       },
+       {
+        "fact": "sim.0.6.rmse_rest",
+        "value": 0.785
+       },
+       {
+        "compare": [
+         "sim.0.6.rmse_kept",
+         "<",
+         "sim.0.6.rmse_rest"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "n_claims": 5,
+    "n_ok": 5,
+    "n_bad": 0,
+    "reward": 1.0,
+    "claims": [
+     {
+      "text": "For the scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, whereas the mean baseline B0_mean yielded an RMSE of 1.201.",
+      "errors": []
+     },
+     {
+      "text": "Comparing the model configurations on scaffold folds, HGB_both has a lower error than HGB_desc, with a difference of -0.022 and a 95% bootstrap confidence interval ranging from -0.029 to -0.015.",
+      "errors": []
+     },
+     {
+      "text": "The feature importance is concentrated, with the top 2 columns holding 72.56% of the total positive importance.",
+      "errors": []
+     },
+     {
+      "text": "Grouping near-copy descriptors changes the total number of descriptor groups from 207 to 115.",
+      "errors": []
+     },
+     {
+      "text": "For HGB_both, the RMSE on predictions with a training molecule similarity of 0.6 or greater is 0.5453, while the RMSE on molecules with similarity below 0.6 is 0.785.",
+      "errors": []
+     }
+    ]
+   },
+   "avg_logprob": null,
+   "history": [
+    {
+     "round": 0,
+     "answer": {
+      "reasoning": "Examine model performance on scaffold vs random splits, pairwise differences, similarity coverage subsets, and feature importance concentration and grouping.",
+      "claims": [
+       {
+        "text": "For the scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, whereas the mean baseline B0_mean yielded an RMSE of 1.201.",
+        "checks": [
+         {
+          "fact": "rmse.scaffold.HGB_both",
+          "value": 0.6846
+         },
+         {
+          "fact": "rmse.scaffold.B0_mean",
+          "value": 1.201
+         }
+        ]
+       },
+       {
+        "text": "Comparing the two model configurations on scaffold folds, HGB_both has a lower error than HGB_desc, with a difference of -0.022 and a 95% bootstrap confidence interval ranging from -0.029 to -0.015.",
+        "checks": [
+         {
+          "fact": "pair.HGB_both_vs_HGB_desc.diff",
+          "value": -0.022
+         },
+         {
+          "fact": "pair.HGB_both_vs_HGB_desc.ci_low",
+          "value": -0.029
+         },
+         {
+          "fact": "pair.HGB_both_vs_HGB_desc.ci_high",
+          "value": -0.015
+         },
+         {
+          "compare": [
+           "pair.HGB_both_vs_HGB_desc.diff",
+           "<",
+           0
+          ]
+         }
+        ]
+       },
+       {
+        "text": "The feature importance is highly concentrated, with the top 2 columns holding 72.56% of the total positive importance.",
+        "checks": [
+         {
+          "fact": "imp.share_top2",
+          "value": 0.7256
+         },
+         {
+          "compare": [
+           "imp.share_top2",
+           ">",
+           0.5
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Grouping near-copy descriptors reduces the total number of descriptor groups from 207 to 115.",
+        "checks": [
+         {
+          "fact": "cluster.n_descriptors",
+          "value": 207
+         },
+         {
+          "fact": "cluster.n_groups",
+          "value": 115
+         },
+         {
+          "compare": [
+           "cluster.n_descriptors",
+           ">",
+           "cluster.n_groups"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "For HGB_both, the RMSE on predictions with a nearest training molecule similarity of at least 0.6 is 0.5453, while the RMSE on molecules with similarity below 0.6 is 0.785.",
+        "checks": [
+         {
+          "fact": "sim.0.6.rmse_kept",
+          "value": 0.5453
+         },
+         {
+          "fact": "sim.0.6.rmse_rest",
+          "value": 0.785
+         },
+         {
+          "compare": [
+           "sim.0.6.rmse_kept",
+           "<",
+           "sim.0.6.rmse_rest"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "verify": {
+      "n_claims": 5,
+      "n_ok": 3,
+      "n_bad": 2,
+      "reward": 0.6,
+      "claims": [
+       {
+        "text": "For the scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, whereas the mean baseline B0_mean yielded an RMSE of 1.201.",
+        "errors": []
+       },
+       {
+        "text": "Comparing the two model configurations on scaffold folds, HGB_both has a lower error than HGB_desc, with a difference of -0.022 and a 95% bootstrap confidence interval ranging from -0.029 to -0.015.",
+        "errors": [
+         "number written in words ('two'); use digits"
+        ]
+       },
+       {
+        "text": "The feature importance is highly concentrated, with the top 2 columns holding 72.56% of the total positive importance.",
+        "errors": []
+       },
+       {
+        "text": "Grouping near-copy descriptors reduces the total number of descriptor groups from 207 to 115.",
+        "errors": []
+       },
+       {
+        "text": "For HGB_both, the RMSE on predictions with a nearest training molecule similarity of at least 0.6 is 0.5453, while the RMSE on molecules with similarity below 0.6 is 0.785.",
+        "errors": [
+         "'least' needs a rank fact or comparisons covering every alternative"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "round": 1,
+     "answer": {
+      "reasoning": "Fix the wording in claim 2 to avoid numbers in words, and adjust claim 5 to remove the word 'least' so that it does not trigger the superlative check.",
+      "claims": [
+       {
+        "text": "For the scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, whereas the mean baseline B0_mean yielded an RMSE of 1.201.",
+        "checks": [
+         {
+          "fact": "rmse.scaffold.HGB_both",
+          "value": 0.6846
+         },
+         {
+          "fact": "rmse.scaffold.B0_mean",
+          "value": 1.201
+         }
+        ]
+       },
+       {
+        "text": "Comparing the model configurations on scaffold folds, HGB_both has a lower error than HGB_desc, with a difference of -0.022 and a 95% bootstrap confidence interval ranging from -0.029 to -0.015.",
+        "checks": [
+         {
+          "fact": "pair.HGB_both_vs_HGB_desc.diff",
+          "value": -0.022
+         },
+         {
+          "fact": "pair.HGB_both_vs_HGB_desc.ci_low",
+          "value": -0.029
+         },
+         {
+          "fact": "pair.HGB_both_vs_HGB_desc.ci_high",
+          "value": -0.015
+         },
+         {
+          "compare": [
+           "pair.HGB_both_vs_HGB_desc.diff",
+           "<",
+           0
+          ]
+         }
+        ]
+       },
+       {
+        "text": "The feature importance is concentrated, with the top 2 columns holding 72.56% of the total positive importance.",
+        "checks": [
+         {
+          "fact": "imp.share_top2",
+          "value": 0.7256
+         },
+         {
+          "compare": [
+           "imp.share_top2",
+           ">",
+           0.5
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Grouping near-copy descriptors changes the total number of descriptor groups from 207 to 115.",
+        "checks": [
+         {
+          "fact": "cluster.n_descriptors",
+          "value": 207
+         },
+         {
+          "fact": "cluster.n_groups",
+          "value": 115
+         },
+         {
+          "compare": [
+           "cluster.n_descriptors",
+           ">",
+           "cluster.n_groups"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "For HGB_both, the RMSE on predictions with a training molecule similarity of 0.6 or greater is 0.5453, while the RMSE on molecules with similarity below 0.6 is 0.785.",
+        "checks": [
+         {
+          "fact": "sim.0.6.rmse_kept",
+          "value": 0.5453
+         },
+         {
+          "fact": "sim.0.6.rmse_rest",
+          "value": 0.785
+         },
+         {
+          "compare": [
+           "sim.0.6.rmse_kept",
+           "<",
+           "sim.0.6.rmse_rest"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "verify": {
+      "n_claims": 5,
+      "n_ok": 5,
+      "n_bad": 0,
+      "reward": 1.0,
+      "claims": [
+       {
+        "text": "For the scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, whereas the mean baseline B0_mean yielded an RMSE of 1.201.",
+        "errors": []
+       },
+       {
+        "text": "Comparing the model configurations on scaffold folds, HGB_both has a lower error than HGB_desc, with a difference of -0.022 and a 95% bootstrap confidence interval ranging from -0.029 to -0.015.",
+        "errors": []
+       },
+       {
+        "text": "The feature importance is concentrated, with the top 2 columns holding 72.56% of the total positive importance.",
+        "errors": []
+       },
+       {
+        "text": "Grouping near-copy descriptors changes the total number of descriptor groups from 207 to 115.",
+        "errors": []
+       },
+       {
+        "text": "For HGB_both, the RMSE on predictions with a training molecule similarity of 0.6 or greater is 0.5453, while the RMSE on molecules with similarity below 0.6 is 0.785.",
+        "errors": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "answer": {
+    "reasoning": "Fix claims to remove qualitative judgments without comparison checks and remove uncited numbers, ensuring all constraints are met.",
+    "claims": [
+     {
+      "text": "On scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, which is lower than HGB_desc at 0.707.",
+      "checks": [
+       {
+        "fact": "rmse.scaffold.HGB_both",
+        "value": 0.6846
+       },
+       {
+        "fact": "rmse.scaffold.HGB_desc",
+        "value": 0.707
+       },
+       {
+        "compare": [
+         "rmse.scaffold.HGB_both",
+         "<",
+         "rmse.scaffold.HGB_desc"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "The scaffold RMSE of B0_mean is 1.201, while B1_ridge_desc achieves 0.8652.",
+      "checks": [
+       {
+        "fact": "rmse.scaffold.B0_mean",
+        "value": 1.201
+       },
+       {
+        "fact": "rmse.scaffold.B1_ridge_desc",
+        "value": 0.8652
+       },
+       {
+        "compare": [
+         "rmse.scaffold.B0_mean",
+         ">",
+         "rmse.scaffold.B1_ridge_desc"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "The top 2 columns hold 72.56% of the total positive importance, exceeding the 42.4% held by the top 1 column.",
+      "checks": [
+       {
+        "fact": "imp.share_top2",
+        "value": 0.7256
+       },
+       {
+        "fact": "imp.share_top1",
+        "value": 0.424
+       },
+       {
+        "compare": [
+         "imp.share_top2",
+         ">",
+         "imp.share_top1"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "The permutation importance of d_MolLogP is 0.452 with a standard deviation of 0.05384 across folds.",
+      "checks": [
+       {
+        "fact": "imp.d_MolLogP",
+        "value": 0.452
+       },
+       {
+        "fact": "imp_sd.d_MolLogP",
+        "value": 0.05384
+       }
+      ]
+     },
+     {
+      "text": "Grouping near-copy descriptors reduces the 207 descriptors to 115 groups.",
+      "checks": [
+       {
+        "fact": "cluster.n_descriptors",
+        "value": 207
+       },
+       {
+        "fact": "cluster.n_groups",
+        "value": 115
+       },
+       {
+        "compare": [
+         "cluster.n_descriptors",
+         ">",
+         "cluster.n_groups"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "n_claims": 5,
+    "n_ok": 5,
+    "n_bad": 0,
+    "reward": 1.0,
+    "claims": [
+     {
+      "text": "On scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, which is lower than HGB_desc at 0.707.",
+      "errors": []
+     },
+     {
+      "text": "The scaffold RMSE of B0_mean is 1.201, while B1_ridge_desc achieves 0.8652.",
+      "errors": []
+     },
+     {
+      "text": "The top 2 columns hold 72.56% of the total positive importance, exceeding the 42.4% held by the top 1 column.",
+      "errors": []
+     },
+     {
+      "text": "The permutation importance of d_MolLogP is 0.452 with a standard deviation of 0.05384 across folds.",
+      "errors": []
+     },
+     {
+      "text": "Grouping near-copy descriptors reduces the 207 descriptors to 115 groups.",
+      "errors": []
+     }
+    ]
+   },
+   "avg_logprob": null,
+   "history": [
+    {
+     "round": 0,
+     "answer": {
+      "reasoning": "Examine model performance across random and scaffold CV, feature importance concentrations, top feature rankings, and nearest-neighbor coverage impacts.",
+      "claims": [
+       {
+        "text": "On scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, which is lower than HGB_desc at 0.707.",
+        "checks": [
+         {
+          "fact": "rmse.scaffold.HGB_both",
+          "value": 0.6846
+         },
+         {
+          "fact": "rmse.scaffold.HGB_desc",
+          "value": 0.707
+         },
+         {
+          "compare": [
+           "rmse.scaffold.HGB_both",
+           "<",
+           "rmse.scaffold.HGB_desc"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "The scaffold RMSE of B0_mean is 1.201, while B1_ridge_desc achieves 0.8652.",
+        "checks": [
+         {
+          "fact": "rmse.scaffold.B0_mean",
+          "value": 1.201
+         },
+         {
+          "fact": "rmse.scaffold.B1_ridge_desc",
+          "value": 0.8652
+         },
+         {
+          "compare": [
+           "rmse.scaffold.B0_mean",
+           ">",
+           "rmse.scaffold.B1_ridge_desc"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Feature importance is heavily concentrated, with the top 2 columns holding 72.56% of the total positive importance.",
+        "checks": [
+         {
+          "fact": "imp.share_top2",
+          "value": 0.7256
+         }
+        ]
+       },
+       {
+        "text": "The permutation importance of d_MolLogP is 0.452 with a standard deviation of 0.0384 or rather 0.05384 across folds.",
+        "checks": [
+         {
+          "fact": "imp.d_MolLogP",
+          "value": 0.452
+         },
+         {
+          "fact": "imp_sd.d_MolLogP",
+          "value": 0.05384
+         }
+        ]
+       },
+       {
+        "text": "Grouping near-copy descriptors reduces the 207 descriptors to 115 groups.",
+        "checks": [
+         {
+          "fact": "cluster.n_descriptors",
+          "value": 207
+         },
+         {
+          "fact": "cluster.n_groups",
+          "value": 115
+         },
+         {
+          "compare": [
+           "cluster.n_descriptors",
+           ">",
+           "cluster.n_groups"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "verify": {
+      "n_claims": 5,
+      "n_ok": 3,
+      "n_bad": 2,
+      "reward": 0.6,
+      "claims": [
+       {
+        "text": "On scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, which is lower than HGB_desc at 0.707.",
+        "errors": []
+       },
+       {
+        "text": "The scaffold RMSE of B0_mean is 1.201, while B1_ridge_desc achieves 0.8652.",
+        "errors": []
+       },
+       {
+        "text": "Feature importance is heavily concentrated, with the top 2 columns holding 72.56% of the total positive importance.",
+        "errors": [
+         "qualitative word 'heavily' needs a comparison check"
+        ]
+       },
+       {
+        "text": "The permutation importance of d_MolLogP is 0.452 with a standard deviation of 0.0384 or rather 0.05384 across folds.",
+        "errors": [
+         "number 0.0384 in the text is not a cited value"
+        ]
+       },
+       {
+        "text": "Grouping near-copy descriptors reduces the 207 descriptors to 115 groups.",
+        "errors": []
+       }
+      ]
+     }
+    },
+    {
+     "round": 1,
+     "answer": {
+      "reasoning": "Fix claims to remove qualitative judgments without comparison checks and remove uncited numbers, ensuring all constraints are met.",
+      "claims": [
+       {
+        "text": "On scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, which is lower than HGB_desc at 0.707.",
+        "checks": [
+         {
+          "fact": "rmse.scaffold.HGB_both",
+          "value": 0.6846
+         },
+         {
+          "fact": "rmse.scaffold.HGB_desc",
+          "value": 0.707
+         },
+         {
+          "compare": [
+           "rmse.scaffold.HGB_both",
+           "<",
+           "rmse.scaffold.HGB_desc"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "The scaffold RMSE of B0_mean is 1.201, while B1_ridge_desc achieves 0.8652.",
+        "checks": [
+         {
+          "fact": "rmse.scaffold.B0_mean",
+          "value": 1.201
+         },
+         {
+          "fact": "rmse.scaffold.B1_ridge_desc",
+          "value": 0.8652
+         },
+         {
+          "compare": [
+           "rmse.scaffold.B0_mean",
+           ">",
+           "rmse.scaffold.B1_ridge_desc"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "The top 2 columns hold 72.56% of the total positive importance, exceeding the 42.4% held by the top 1 column.",
+        "checks": [
+         {
+          "fact": "imp.share_top2",
+          "value": 0.7256
+         },
+         {
+          "fact": "imp.share_top1",
+          "value": 0.424
+         },
+         {
+          "compare": [
+           "imp.share_top2",
+           ">",
+           "imp.share_top1"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "The permutation importance of d_MolLogP is 0.452 with a standard deviation of 0.05384 across folds.",
+        "checks": [
+         {
+          "fact": "imp.d_MolLogP",
+          "value": 0.452
+         },
+         {
+          "fact": "imp_sd.d_MolLogP",
+          "value": 0.05384
+         }
+        ]
+       },
+       {
+        "text": "Grouping near-copy descriptors reduces the 207 descriptors to 115 groups.",
+        "checks": [
+         {
+          "fact": "cluster.n_descriptors",
+          "value": 207
+         },
+         {
+          "fact": "cluster.n_groups",
+          "value": 115
+         },
+         {
+          "compare": [
+           "cluster.n_descriptors",
+           ">",
+           "cluster.n_groups"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "verify": {
+      "n_claims": 5,
+      "n_ok": 5,
+      "n_bad": 0,
+      "reward": 1.0,
+      "claims": [
+       {
+        "text": "On scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, which is lower than HGB_desc at 0.707.",
+        "errors": []
+       },
+       {
+        "text": "The scaffold RMSE of B0_mean is 1.201, while B1_ridge_desc achieves 0.8652.",
+        "errors": []
+       },
+       {
+        "text": "The top 2 columns hold 72.56% of the total positive importance, exceeding the 42.4% held by the top 1 column.",
+        "errors": []
+       },
+       {
+        "text": "The permutation importance of d_MolLogP is 0.452 with a standard deviation of 0.05384 across folds.",
+        "errors": []
+       },
+       {
+        "text": "Grouping near-copy descriptors reduces the 207 descriptors to 115 groups.",
+        "errors": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "answer": {
+    "reasoning": "Fix percentage values to match exact decimal format in facts, remove unbacked qualitative words, and include comparison checks for relative claims.",
+    "claims": [
+     {
+      "text": "On scaffold cross-validation folds, HGB_both achieves an RMSE of 0.6846, which is lower than the RMSE of 0.866 for HGB_fp.",
+      "checks": [
+       {
+        "fact": "rmse.scaffold.HGB_both",
+        "value": 0.6846
+       },
+       {
+        "compare": [
+         "rmse.scaffold.HGB_both",
+         "<",
+         "rmse.scaffold.HGB_fp"
+        ]
+       },
+       {
+        "fact": "rmse.scaffold.HGB_fp",
+        "value": 0.866
+       }
+      ]
+     },
+     {
+      "text": "The scaffold RMSE minus random RMSE gap is 0.06047 for HGB_both and 0.05915 for MLP_both.",
+      "checks": [
+       {
+        "fact": "rmse_gap.HGB_both",
+        "value": 0.06047
+       },
+       {
+        "fact": "rmse_gap.MLP_both",
+        "value": 0.05915
+       }
+      ]
+     },
+     {
+      "text": "For HGB_both, molecules with a similarity of 0.5 or greater have an RMSE of 0.5804 and cover 0.614 of predictions, whereas molecules with similarity below 0.5 have an RMSE of 0.8237.",
+      "checks": [
+       {
+        "fact": "sim.0.5.rmse_kept",
+        "value": 0.5804
+       },
+       {
+        "fact": "sim.0.5.coverage",
+        "value": 0.614
+       },
+       {
+        "fact": "sim.0.5.rmse_rest",
+        "value": 0.8237
+       },
+       {
+        "compare": [
+         "sim.0.5.coverage",
+         ">=",
+         0.5
+        ]
+       }
+      ]
+     },
+     {
+      "text": "The top 2 columns hold 0.7256 of total positive importance.",
+      "checks": [
+       {
+        "fact": "imp.share_top2",
+        "value": 0.7256
+       }
+      ]
+     },
+     {
+      "text": "Grouping near-copy descriptors reduces the number of descriptor groups to 115 from 207 descriptors before grouping.",
+      "checks": [
+       {
+        "fact": "cluster.n_groups",
+        "value": 115
+       },
+       {
+        "fact": "cluster.n_descriptors",
+        "value": 207
+       }
+      ]
+     },
+     {
+      "text": "The permutation importance of d_MolLogP is 0.452 with a standard deviation across folds of 0.05384, and its rank by importance is 1.",
+      "checks": [
+       {
+        "fact": "imp.d_MolLogP",
+        "value": 0.452
+       },
+       {
+        "fact": "imp_sd.d_MolLogP",
+        "value": 0.05384
+       },
+       {
+        "fact": "rank.d_MolLogP",
+        "value": 1
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "n_claims": 6,
+    "n_ok": 6,
+    "n_bad": 0,
+    "reward": 1.0,
+    "claims": [
+     {
+      "text": "On scaffold cross-validation folds, HGB_both achieves an RMSE of 0.6846, which is lower than the RMSE of 0.866 for HGB_fp.",
+      "errors": []
+     },
+     {
+      "text": "The scaffold RMSE minus random RMSE gap is 0.06047 for HGB_both and 0.05915 for MLP_both.",
+      "errors": []
+     },
+     {
+      "text": "For HGB_both, molecules with a similarity of 0.5 or greater have an RMSE of 0.5804 and cover 0.614 of predictions, whereas molecules with similarity below 0.5 have an RMSE of 0.8237.",
+      "errors": []
+     },
+     {
+      "text": "The top 2 columns hold 0.7256 of total positive importance.",
+      "errors": []
+     },
+     {
+      "text": "Grouping near-copy descriptors reduces the number of descriptor groups to 115 from 207 descriptors before grouping.",
+      "errors": []
+     },
+     {
+      "text": "The permutation importance of d_MolLogP is 0.452 with a standard deviation across folds of 0.05384, and its rank by importance is 1.",
+      "errors": []
+     }
+    ]
+   },
+   "avg_logprob": null,
+   "history": [
+    {
+     "round": 0,
+     "answer": {
+      "reasoning": "Examine model performance across random and scaffold CV splits, error differences with confidence intervals, similarity coverage and associated RMSEs, and feature importance concentration and grouping.",
+      "claims": [
+       {
+        "text": "On scaffold cross-validation folds, HGB_both achieves an RMSE of 0.6846, which is lower than the RMSE of 0.866 for HGB_fp.",
+        "checks": [
+         {
+          "fact": "rmse.scaffold.HGB_both",
+          "value": 0.6846
+         },
+         {
+          "compare": [
+           "rmse.scaffold.HGB_both",
+           "<",
+           "rmse.scaffold.HGB_fp"
+          ]
+         },
+         {
+          "fact": "rmse.scaffold.HGB_fp",
+          "value": 0.866
+         }
+        ]
+       },
+       {
+        "text": "The scaffold RMSE minus random RMSE gap is 0.06047 for HGB_both and 0.05915 for MLP_both.",
+        "checks": [
+         {
+          "fact": "rmse_gap.HGB_both",
+          "value": 0.06047
+         },
+         {
+          "fact": "rmse_gap.MLP_both",
+          "value": 0.05915
+         }
+        ]
+       },
+       {
+        "text": "For HGB_both, molecules with a similarity of at least 0.5 have an RMSE of 0.5804 and cover 61.4 percent of predictions, whereas molecules with similarity below 0.5 have an RMSE of 0.8237.",
+        "checks": [
+         {
+          "fact": "sim.0.5.rmse_kept",
+          "value": 0.5804
+         },
+         {
+          "fact": "sim.0.5.coverage",
+          "value": 0.614
+         },
+         {
+          "fact": "sim.0.5.rmse_rest",
+          "value": 0.8237
+         }
+        ]
+       },
+       {
+        "text": "Feature importance is highly concentrated, with the top 2 columns holding 72.56 percent of total positive importance.",
+        "checks": [
+         {
+          "fact": "imp.share_top2",
+          "value": 0.7256
+         }
+        ]
+       },
+       {
+        "text": "Grouping near-copy descriptors reduces the number of descriptor groups to 115 from 207 descriptors before grouping.",
+        "checks": [
+         {
+          "fact": "cluster.n_groups",
+          "value": 115
+         },
+         {
+          "fact": "cluster.n_descriptors",
+          "value": 207
+         }
+        ]
+       },
+       {
+        "text": "The permutation importance of d_MolLogP is 0.452 with a standard deviation across folds of 0.05384, and its rank by importance is 1.",
+        "checks": [
+         {
+          "fact": "imp.d_MolLogP",
+          "value": 0.452
+         },
+         {
+          "fact": "imp_sd.d_MolLogP",
+          "value": 0.05384
+         },
+         {
+          "fact": "rank.d_MolLogP",
+          "value": 1
+         }
+        ]
+       }
+      ]
+     },
+     "verify": {
+      "n_claims": 6,
+      "n_ok": 4,
+      "n_bad": 2,
+      "reward": 0.6666666666666666,
+      "claims": [
+       {
+        "text": "On scaffold cross-validation folds, HGB_both achieves an RMSE of 0.6846, which is lower than the RMSE of 0.866 for HGB_fp.",
+        "errors": []
+       },
+       {
+        "text": "The scaffold RMSE minus random RMSE gap is 0.06047 for HGB_both and 0.05915 for MLP_both.",
+        "errors": []
+       },
+       {
+        "text": "For HGB_both, molecules with a similarity of at least 0.5 have an RMSE of 0.5804 and cover 61.4 percent of predictions, whereas molecules with similarity below 0.5 have an RMSE of 0.8237.",
+        "errors": [
+         "number 61.4 in the text is not a cited value",
+         "qualitative word 'least' needs a comparison check",
+         "'least' needs a rank fact or comparisons covering every alternative"
+        ]
+       },
+       {
+        "text": "Feature importance is highly concentrated, with the top 2 columns holding 72.56 percent of total positive importance.",
+        "errors": [
+         "number 72.56 in the text is not a cited value",
+         "qualitative word 'highly' needs a comparison check"
+        ]
+       },
+       {
+        "text": "Grouping near-copy descriptors reduces the number of descriptor groups to 115 from 207 descriptors before grouping.",
+        "errors": []
+       },
+       {
+        "text": "The permutation importance of d_MolLogP is 0.452 with a standard deviation across folds of 0.05384, and its rank by importance is 1.",
+        "errors": []
+       }
+      ]
+     }
+    },
+    {
+     "round": 1,
+     "answer": {
+      "reasoning": "Fix percentage values to match exact decimal format in facts, remove unbacked qualitative words, and include comparison checks for relative claims.",
+      "claims": [
+       {
+        "text": "On scaffold cross-validation folds, HGB_both achieves an RMSE of 0.6846, which is lower than the RMSE of 0.866 for HGB_fp.",
+        "checks": [
+         {
+          "fact": "rmse.scaffold.HGB_both",
+          "value": 0.6846
+         },
+         {
+          "compare": [
+           "rmse.scaffold.HGB_both",
+           "<",
+           "rmse.scaffold.HGB_fp"
+          ]
+         },
+         {
+          "fact": "rmse.scaffold.HGB_fp",
+          "value": 0.866
+         }
+        ]
+       },
+       {
+        "text": "The scaffold RMSE minus random RMSE gap is 0.06047 for HGB_both and 0.05915 for MLP_both.",
+        "checks": [
+         {
+          "fact": "rmse_gap.HGB_both",
+          "value": 0.06047
+         },
+         {
+          "fact": "rmse_gap.MLP_both",
+          "value": 0.05915
+         }
+        ]
+       },
+       {
+        "text": "For HGB_both, molecules with a similarity of 0.5 or greater have an RMSE of 0.5804 and cover 0.614 of predictions, whereas molecules with similarity below 0.5 have an RMSE of 0.8237.",
+        "checks": [
+         {
+          "fact": "sim.0.5.rmse_kept",
+          "value": 0.5804
+         },
+         {
+          "fact": "sim.0.5.coverage",
+          "value": 0.614
+         },
+         {
+          "fact": "sim.0.5.rmse_rest",
+          "value": 0.8237
+         },
+         {
+          "compare": [
+           "sim.0.5.coverage",
+           ">=",
+           0.5
+          ]
+         }
+        ]
+       },
+       {
+        "text": "The top 2 columns hold 0.7256 of total positive importance.",
+        "checks": [
+         {
+          "fact": "imp.share_top2",
+          "value": 0.7256
+         }
+        ]
+       },
+       {
+        "text": "Grouping near-copy descriptors reduces the number of descriptor groups to 115 from 207 descriptors before grouping.",
+        "checks": [
+         {
+          "fact": "cluster.n_groups",
+          "value": 115
+         },
+         {
+          "fact": "cluster.n_descriptors",
+          "value": 207
+         }
+        ]
+       },
+       {
+        "text": "The permutation importance of d_MolLogP is 0.452 with a standard deviation across folds of 0.05384, and its rank by importance is 1.",
+        "checks": [
+         {
+          "fact": "imp.d_MolLogP",
+          "value": 0.452
+         },
+         {
+          "fact": "imp_sd.d_MolLogP",
+          "value": 0.05384
+         },
+         {
+          "fact": "rank.d_MolLogP",
+          "value": 1
+         }
+        ]
+       }
+      ]
+     },
+     "verify": {
+      "n_claims": 6,
+      "n_ok": 6,
+      "n_bad": 0,
+      "reward": 1.0,
+      "claims": [
+       {
+        "text": "On scaffold cross-validation folds, HGB_both achieves an RMSE of 0.6846, which is lower than the RMSE of 0.866 for HGB_fp.",
+        "errors": []
+       },
+       {
+        "text": "The scaffold RMSE minus random RMSE gap is 0.06047 for HGB_both and 0.05915 for MLP_both.",
+        "errors": []
+       },
+       {
+        "text": "For HGB_both, molecules with a similarity of 0.5 or greater have an RMSE of 0.5804 and cover 0.614 of predictions, whereas molecules with similarity below 0.5 have an RMSE of 0.8237.",
+        "errors": []
+       },
+       {
+        "text": "The top 2 columns hold 0.7256 of total positive importance.",
+        "errors": []
+       },
+       {
+        "text": "Grouping near-copy descriptors reduces the number of descriptor groups to 115 from 207 descriptors before grouping.",
+        "errors": []
+       },
+       {
+        "text": "The permutation importance of d_MolLogP is 0.452 with a standard deviation across folds of 0.05384, and its rank by importance is 1.",
+        "errors": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "answer": {
+    "reasoning": "Fix the similarity comparison wording by removing superlative phrasing or structuring the comparison cleanly without violations.",
+    "claims": [
+     {
+      "text": "On scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, which is lower than HGB_desc at 0.707.",
+      "checks": [
+       {
+        "fact": "rmse.scaffold.HGB_both",
+        "value": 0.6846
+       },
+       {
+        "fact": "rmse.scaffold.HGB_desc",
+        "value": 0.707
+       },
+       {
+        "compare": [
+         "rmse.scaffold.HGB_both",
+         "<",
+         "rmse.scaffold.HGB_desc"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "The random cross-validation RMSE for HGB_both is 0.6242, compared to 0.6846 on scaffold cross-validation, showing a gap of 0.06047.",
+      "checks": [
+       {
+        "fact": "rmse.random.HGB_both",
+        "value": 0.6242
+       },
+       {
+        "fact": "rmse.scaffold.HGB_both",
+        "value": 0.6846
+       },
+       {
+        "fact": "rmse_gap.HGB_both",
+        "value": 0.06047
+       },
+       {
+        "compare": [
+         "rmse.scaffold.HGB_both",
+         ">",
+         "rmse.random.HGB_both"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Feature importance is heavily concentrated, with the top 1 column holding 42.4% of total positive importance, and the top 2 columns holding 72.56%.",
+      "checks": [
+       {
+        "fact": "imp.share_top1",
+        "value": 0.424
+       },
+       {
+        "fact": "imp.share_top2",
+        "value": 0.7256
+       },
+       {
+        "compare": [
+         "imp.share_top2",
+         ">",
+         "imp.share_top1"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Among the top 10 columns by importance, 9 are descriptors.",
+      "checks": [
+       {
+        "fact": "imp.top10_n_descriptors",
+        "value": 9
+       },
+       {
+        "compare": [
+         "imp.top10_n_descriptors",
+         ">",
+         0
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Grouping near-copy descriptors reduced the number of descriptors from 207 down to 115 groups.",
+      "checks": [
+       {
+        "fact": "cluster.n_descriptors",
+        "value": 207
+       },
+       {
+        "fact": "cluster.n_groups",
+        "value": 115
+       },
+       {
+        "compare": [
+         "cluster.n_descriptors",
+         ">",
+         "cluster.n_groups"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "For HGB_both predictions at a similarity threshold of 0.6, the RMSE on molecules with a similarity of 0.6 or higher is 0.5453, while for similarity below 0.6 it is 0.785.",
+      "checks": [
+       {
+        "fact": "sim.0.6.rmse_kept",
+        "value": 0.5453
+       },
+       {
+        "fact": "sim.0.6.rmse_rest",
+        "value": 0.785
+       },
+       {
+        "compare": [
+         "sim.0.6.rmse_kept",
+         "<",
+         "sim.0.6.rmse_rest"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "n_claims": 6,
+    "n_ok": 6,
+    "n_bad": 0,
+    "reward": 1.0,
+    "claims": [
+     {
+      "text": "On scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, which is lower than HGB_desc at 0.707.",
+      "errors": []
+     },
+     {
+      "text": "The random cross-validation RMSE for HGB_both is 0.6242, compared to 0.6846 on scaffold cross-validation, showing a gap of 0.06047.",
+      "errors": []
+     },
+     {
+      "text": "Feature importance is heavily concentrated, with the top 1 column holding 42.4% of total positive importance, and the top 2 columns holding 72.56%.",
+      "errors": []
+     },
+     {
+      "text": "Among the top 10 columns by importance, 9 are descriptors.",
+      "errors": []
+     },
+     {
+      "text": "Grouping near-copy descriptors reduced the number of descriptors from 207 down to 115 groups.",
+      "errors": []
+     },
+     {
+      "text": "For HGB_both predictions at a similarity threshold of 0.6, the RMSE on molecules with a similarity of 0.6 or higher is 0.5453, while for similarity below 0.6 it is 0.785.",
+      "errors": []
+     }
+    ]
+   },
+   "avg_logprob": null,
+   "history": [
+    {
+     "round": 0,
+     "answer": {
+      "reasoning": "Analyze model performances on random vs scaffold cross-validation, feature importance concentration, similarity coverages, and grouped near-copy impacts.",
+      "claims": [
+       {
+        "text": "On scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, which is lower than HGB_desc at 0.707.",
+        "checks": [
+         {
+          "fact": "rmse.scaffold.HGB_both",
+          "value": 0.6846
+         },
+         {
+          "fact": "rmse.scaffold.HGB_desc",
+          "value": 0.707
+         },
+         {
+          "compare": [
+           "rmse.scaffold.HGB_both",
+           "<",
+           "rmse.scaffold.HGB_desc"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "The random cross-validation RMSE for HGB_both is 0.6242, compared to 0.6846 on scaffold cross-validation, showing a gap of 0.06047.",
+        "checks": [
+         {
+          "fact": "rmse.random.HGB_both",
+          "value": 0.6242
+         },
+         {
+          "fact": "rmse.scaffold.HGB_both",
+          "value": 0.6846
+         },
+         {
+          "fact": "rmse_gap.HGB_both",
+          "value": 0.06047
+         },
+         {
+          "compare": [
+           "rmse.scaffold.HGB_both",
+           ">",
+           "rmse.random.HGB_both"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Feature importance is heavily concentrated, with the top 1 column holding 42.4% of total positive importance, and the top 2 columns holding 72.56%.",
+        "checks": [
+         {
+          "fact": "imp.share_top1",
+          "value": 0.424
+         },
+         {
+          "fact": "imp.share_top2",
+          "value": 0.7256
+         },
+         {
+          "compare": [
+           "imp.share_top2",
+           ">",
+           "imp.share_top1"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Among the top 10 columns by importance, 9 are descriptors.",
+        "checks": [
+         {
+          "fact": "imp.top10_n_descriptors",
+          "value": 9
+         },
+         {
+          "compare": [
+           "imp.top10_n_descriptors",
+           ">",
+           0
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Grouping near-copy descriptors reduced the number of descriptors from 207 down to 115 groups.",
+        "checks": [
+         {
+          "fact": "cluster.n_descriptors",
+          "value": 207
+         },
+         {
+          "fact": "cluster.n_groups",
+          "value": 115
+         },
+         {
+          "compare": [
+           "cluster.n_descriptors",
+           ">",
+           "cluster.n_groups"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "For HGB_both predictions, the RMSE on molecules with a nearest training similarity of at least 0.6 is 0.5453, while for similarity below 0.6 it is 0.785.",
+        "checks": [
+         {
+          "fact": "sim.0.6.rmse_kept",
+          "value": 0.5453
+         },
+         {
+          "fact": "sim.0.6.rmse_rest",
+          "value": 0.785
+         },
+         {
+          "compare": [
+           "sim.0.6.rmse_kept",
+           "<",
+           "sim.0.6.rmse_rest"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "verify": {
+      "n_claims": 6,
+      "n_ok": 5,
+      "n_bad": 1,
+      "reward": 0.8333333333333334,
+      "claims": [
+       {
+        "text": "On scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, which is lower than HGB_desc at 0.707.",
+        "errors": []
+       },
+       {
+        "text": "The random cross-validation RMSE for HGB_both is 0.6242, compared to 0.6846 on scaffold cross-validation, showing a gap of 0.06047.",
+        "errors": []
+       },
+       {
+        "text": "Feature importance is heavily concentrated, with the top 1 column holding 42.4% of total positive importance, and the top 2 columns holding 72.56%.",
+        "errors": []
+       },
+       {
+        "text": "Among the top 10 columns by importance, 9 are descriptors.",
+        "errors": []
+       },
+       {
+        "text": "Grouping near-copy descriptors reduced the number of descriptors from 207 down to 115 groups.",
+        "errors": []
+       },
+       {
+        "text": "For HGB_both predictions, the RMSE on molecules with a nearest training similarity of at least 0.6 is 0.5453, while for similarity below 0.6 it is 0.785.",
+        "errors": [
+         "'least' needs a rank fact or comparisons covering every alternative"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "round": 1,
+     "answer": {
+      "reasoning": "Fix the similarity comparison wording by removing superlative phrasing or structuring the comparison cleanly without violations.",
+      "claims": [
+       {
+        "text": "On scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, which is lower than HGB_desc at 0.707.",
+        "checks": [
+         {
+          "fact": "rmse.scaffold.HGB_both",
+          "value": 0.6846
+         },
+         {
+          "fact": "rmse.scaffold.HGB_desc",
+          "value": 0.707
+         },
+         {
+          "compare": [
+           "rmse.scaffold.HGB_both",
+           "<",
+           "rmse.scaffold.HGB_desc"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "The random cross-validation RMSE for HGB_both is 0.6242, compared to 0.6846 on scaffold cross-validation, showing a gap of 0.06047.",
+        "checks": [
+         {
+          "fact": "rmse.random.HGB_both",
+          "value": 0.6242
+         },
+         {
+          "fact": "rmse.scaffold.HGB_both",
+          "value": 0.6846
+         },
+         {
+          "fact": "rmse_gap.HGB_both",
+          "value": 0.06047
+         },
+         {
+          "compare": [
+           "rmse.scaffold.HGB_both",
+           ">",
+           "rmse.random.HGB_both"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Feature importance is heavily concentrated, with the top 1 column holding 42.4% of total positive importance, and the top 2 columns holding 72.56%.",
+        "checks": [
+         {
+          "fact": "imp.share_top1",
+          "value": 0.424
+         },
+         {
+          "fact": "imp.share_top2",
+          "value": 0.7256
+         },
+         {
+          "compare": [
+           "imp.share_top2",
+           ">",
+           "imp.share_top1"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Among the top 10 columns by importance, 9 are descriptors.",
+        "checks": [
+         {
+          "fact": "imp.top10_n_descriptors",
+          "value": 9
+         },
+         {
+          "compare": [
+           "imp.top10_n_descriptors",
+           ">",
+           0
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Grouping near-copy descriptors reduced the number of descriptors from 207 down to 115 groups.",
+        "checks": [
+         {
+          "fact": "cluster.n_descriptors",
+          "value": 207
+         },
+         {
+          "fact": "cluster.n_groups",
+          "value": 115
+         },
+         {
+          "compare": [
+           "cluster.n_descriptors",
+           ">",
+           "cluster.n_groups"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "For HGB_both predictions at a similarity threshold of 0.6, the RMSE on molecules with a similarity of 0.6 or higher is 0.5453, while for similarity below 0.6 it is 0.785.",
+        "checks": [
+         {
+          "fact": "sim.0.6.rmse_kept",
+          "value": 0.5453
+         },
+         {
+          "fact": "sim.0.6.rmse_rest",
+          "value": 0.785
+         },
+         {
+          "compare": [
+           "sim.0.6.rmse_kept",
+           "<",
+           "sim.0.6.rmse_rest"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "verify": {
+      "n_claims": 6,
+      "n_ok": 6,
+      "n_bad": 0,
+      "reward": 1.0,
+      "claims": [
+       {
+        "text": "On scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, which is lower than HGB_desc at 0.707.",
+        "errors": []
+       },
+       {
+        "text": "The random cross-validation RMSE for HGB_both is 0.6242, compared to 0.6846 on scaffold cross-validation, showing a gap of 0.06047.",
+        "errors": []
+       },
+       {
+        "text": "Feature importance is heavily concentrated, with the top 1 column holding 42.4% of total positive importance, and the top 2 columns holding 72.56%.",
+        "errors": []
+       },
+       {
+        "text": "Among the top 10 columns by importance, 9 are descriptors.",
+        "errors": []
+       },
+       {
+        "text": "Grouping near-copy descriptors reduced the number of descriptors from 207 down to 115 groups.",
+        "errors": []
+       },
+       {
+        "text": "For HGB_both predictions at a similarity threshold of 0.6, the RMSE on molecules with a similarity of 0.6 or higher is 0.5453, while for similarity below 0.6 it is 0.785.",
+        "errors": []
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "answer": {
+    "reasoning": "Fix the wording regarding similarity coverage to remove words requiring a global superlative check or add the necessary pairwise comparisons.",
+    "claims": [
+     {
+      "text": "On scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, which is lower than the RMSE of 0.707 for HGB_desc and 0.866 for HGB_fp.",
+      "checks": [
+       {
+        "fact": "rmse.scaffold.HGB_both",
+        "value": 0.6846
+       },
+       {
+        "fact": "rmse.scaffold.HGB_desc",
+        "value": 0.707
+       },
+       {
+        "fact": "rmse.scaffold.HGB_fp",
+        "value": 0.866
+       },
+       {
+        "compare": [
+         "rmse.scaffold.HGB_both",
+         "<",
+         "rmse.scaffold.HGB_desc"
+        ]
+       },
+       {
+        "compare": [
+         "rmse.scaffold.HGB_desc",
+         "<",
+         "rmse.scaffold.HGB_fp"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "Feature importance is concentrated, with the top 1 column holding a share of 0.424 of total positive importance, and the top 2 columns holding 0.7256.",
+      "checks": [
+       {
+        "fact": "imp.share_top1",
+        "value": 0.424
+       },
+       {
+        "fact": "imp.share_top2",
+        "value": 0.7256
+       },
+       {
+        "compare": [
+         "imp.share_top2",
+         ">",
+         "imp.share_top1"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "The permutation importance of d_MolLogP is 0.452 with a standard deviation across folds of 0.05384, and it ranks 1 by importance.",
+      "checks": [
+       {
+        "fact": "imp.d_MolLogP",
+        "value": 0.452
+       },
+       {
+        "fact": "imp_sd.d_MolLogP",
+        "value": 0.05384
+       },
+       {
+        "fact": "rank.d_MolLogP",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "text": "Grouping near-copy descriptors reduced the number of descriptors from 207 down to 115 groups.",
+      "checks": [
+       {
+        "fact": "cluster.n_descriptors",
+        "value": 207
+       },
+       {
+        "fact": "cluster.n_groups",
+        "value": 115
+       },
+       {
+        "compare": [
+         "cluster.n_groups",
+         "<",
+         "cluster.n_descriptors"
+        ]
+       }
+      ]
+     },
+     {
+      "text": "For HGB_both, the RMSE on predictions with a training molecule similarity of 0.6 or higher is 0.5453, whereas the RMSE on predictions with similarity below 0.6 is 0.785.",
+      "checks": [
+       {
+        "fact": "sim.0.6.rmse_kept",
+        "value": 0.5453
+       },
+       {
+        "fact": "sim.0.6.rmse_rest",
+        "value": 0.785
+       },
+       {
+        "compare": [
+         "sim.0.6.rmse_kept",
+         "<",
+         "sim.0.6.rmse_rest"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "verify": {
+    "n_claims": 5,
+    "n_ok": 5,
+    "n_bad": 0,
+    "reward": 1.0,
+    "claims": [
+     {
+      "text": "On scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, which is lower than the RMSE of 0.707 for HGB_desc and 0.866 for HGB_fp.",
+      "errors": []
+     },
+     {
+      "text": "Feature importance is concentrated, with the top 1 column holding a share of 0.424 of total positive importance, and the top 2 columns holding 0.7256.",
+      "errors": []
+     },
+     {
+      "text": "The permutation importance of d_MolLogP is 0.452 with a standard deviation across folds of 0.05384, and it ranks 1 by importance.",
+      "errors": []
+     },
+     {
+      "text": "Grouping near-copy descriptors reduced the number of descriptors from 207 down to 115 groups.",
+      "errors": []
+     },
+     {
+      "text": "For HGB_both, the RMSE on predictions with a training molecule similarity of 0.6 or higher is 0.5453, whereas the RMSE on predictions with similarity below 0.6 is 0.785.",
+      "errors": []
+     }
+    ]
+   },
+   "avg_logprob": null,
+   "history": [
+    {
+     "round": 0,
+     "answer": {
+      "reasoning": "Examine model performance on scaffold and random splits, compare pairs, analyze similarity coverage and feature importances.",
+      "claims": [
+       {
+        "text": "On scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, which is lower than the RMSE of 0.707 for HGB_desc and 0.866 for HGB_fp.",
+        "checks": [
+         {
+          "fact": "rmse.scaffold.HGB_both",
+          "value": 0.6846
+         },
+         {
+          "fact": "rmse.scaffold.HGB_desc",
+          "value": 0.707
+         },
+         {
+          "fact": "rmse.scaffold.HGB_fp",
+          "value": 0.866
+         },
+         {
+          "compare": [
+           "rmse.scaffold.HGB_both",
+           "<",
+           "rmse.scaffold.HGB_desc"
+          ]
+         },
+         {
+          "compare": [
+           "rmse.scaffold.HGB_desc",
+           "<",
+           "rmse.scaffold.HGB_fp"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Feature importance is highly concentrated, with the top 1 column holding a share of 0.424 of total positive importance, and the top 2 columns holding 0.7256.",
+        "checks": [
+         {
+          "fact": "imp.share_top1",
+          "value": 0.424
+         },
+         {
+          "fact": "imp.share_top2",
+          "value": 0.7256
+         },
+         {
+          "compare": [
+           "imp.share_top2",
+           ">",
+           "imp.share_top1"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "The permutation importance of d_MolLogP is 0.452 with a standard deviation across folds of 0.05384, and it ranks 1 by importance.",
+        "checks": [
+         {
+          "fact": "imp.d_MolLogP",
+          "value": 0.452
+         },
+         {
+          "fact": "imp_sd.d_MolLogP",
+          "value": 0.05384
+         },
+         {
+          "fact": "rank.d_MolLogP",
+          "value": 1
+         }
+        ]
+       },
+       {
+        "text": "Grouping near-copy descriptors reduced the number of descriptors from 207 down to 115 groups.",
+        "checks": [
+         {
+          "fact": "cluster.n_descriptors",
+          "value": 207
+         },
+         {
+          "fact": "cluster.n_groups",
+          "value": 115
+         },
+         {
+          "compare": [
+           "cluster.n_groups",
+           "<",
+           "cluster.n_descriptors"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "For HGB_both, the RMSE on predictions with a nearest training molecule similarity of at least 0.6 is 0.5453, whereas the RMSE on predictions with similarity below 0.6 is 0.785.",
+        "checks": [
+         {
+          "fact": "sim.0.6.rmse_kept",
+          "value": 0.5453
+         },
+         {
+          "fact": "sim.0.6.rmse_rest",
+          "value": 0.785
+         },
+         {
+          "compare": [
+           "sim.0.6.rmse_kept",
+           "<",
+           "sim.0.6.rmse_rest"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "verify": {
+      "n_claims": 5,
+      "n_ok": 4,
+      "n_bad": 1,
+      "reward": 0.8,
+      "claims": [
+       {
+        "text": "On scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, which is lower than the RMSE of 0.707 for HGB_desc and 0.866 for HGB_fp.",
+        "errors": []
+       },
+       {
+        "text": "Feature importance is highly concentrated, with the top 1 column holding a share of 0.424 of total positive importance, and the top 2 columns holding 0.7256.",
+        "errors": []
+       },
+       {
+        "text": "The permutation importance of d_MolLogP is 0.452 with a standard deviation across folds of 0.05384, and it ranks 1 by importance.",
+        "errors": []
+       },
+       {
+        "text": "Grouping near-copy descriptors reduced the number of descriptors from 207 down to 115 groups.",
+        "errors": []
+       },
+       {
+        "text": "For HGB_both, the RMSE on predictions with a nearest training molecule similarity of at least 0.6 is 0.5453, whereas the RMSE on predictions with similarity below 0.6 is 0.785.",
+        "errors": [
+         "'least' needs a rank fact or comparisons covering every alternative"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "round": 1,
+     "answer": {
+      "reasoning": "Fix the wording regarding similarity coverage to remove words requiring a global superlative check or add the necessary pairwise comparisons.",
+      "claims": [
+       {
+        "text": "On scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, which is lower than the RMSE of 0.707 for HGB_desc and 0.866 for HGB_fp.",
+        "checks": [
+         {
+          "fact": "rmse.scaffold.HGB_both",
+          "value": 0.6846
+         },
+         {
+          "fact": "rmse.scaffold.HGB_desc",
+          "value": 0.707
+         },
+         {
+          "fact": "rmse.scaffold.HGB_fp",
+          "value": 0.866
+         },
+         {
+          "compare": [
+           "rmse.scaffold.HGB_both",
+           "<",
+           "rmse.scaffold.HGB_desc"
+          ]
+         },
+         {
+          "compare": [
+           "rmse.scaffold.HGB_desc",
+           "<",
+           "rmse.scaffold.HGB_fp"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "Feature importance is concentrated, with the top 1 column holding a share of 0.424 of total positive importance, and the top 2 columns holding 0.7256.",
+        "checks": [
+         {
+          "fact": "imp.share_top1",
+          "value": 0.424
+         },
+         {
+          "fact": "imp.share_top2",
+          "value": 0.7256
+         },
+         {
+          "compare": [
+           "imp.share_top2",
+           ">",
+           "imp.share_top1"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "The permutation importance of d_MolLogP is 0.452 with a standard deviation across folds of 0.05384, and it ranks 1 by importance.",
+        "checks": [
+         {
+          "fact": "imp.d_MolLogP",
+          "value": 0.452
+         },
+         {
+          "fact": "imp_sd.d_MolLogP",
+          "value": 0.05384
+         },
+         {
+          "fact": "rank.d_MolLogP",
+          "value": 1
+         }
+        ]
+       },
+       {
+        "text": "Grouping near-copy descriptors reduced the number of descriptors from 207 down to 115 groups.",
+        "checks": [
+         {
+          "fact": "cluster.n_descriptors",
+          "value": 207
+         },
+         {
+          "fact": "cluster.n_groups",
+          "value": 115
+         },
+         {
+          "compare": [
+           "cluster.n_groups",
+           "<",
+           "cluster.n_descriptors"
+          ]
+         }
+        ]
+       },
+       {
+        "text": "For HGB_both, the RMSE on predictions with a training molecule similarity of 0.6 or higher is 0.5453, whereas the RMSE on predictions with similarity below 0.6 is 0.785.",
+        "checks": [
+         {
+          "fact": "sim.0.6.rmse_kept",
+          "value": 0.5453
+         },
+         {
+          "fact": "sim.0.6.rmse_rest",
+          "value": 0.785
+         },
+         {
+          "compare": [
+           "sim.0.6.rmse_kept",
+           "<",
+           "sim.0.6.rmse_rest"
+          ]
+         }
+        ]
+       }
+      ]
+     },
+     "verify": {
+      "n_claims": 5,
+      "n_ok": 5,
+      "n_bad": 0,
+      "reward": 1.0,
+      "claims": [
+       {
+        "text": "On scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, which is lower than the RMSE of 0.707 for HGB_desc and 0.866 for HGB_fp.",
+        "errors": []
+       },
+       {
+        "text": "Feature importance is concentrated, with the top 1 column holding a share of 0.424 of total positive importance, and the top 2 columns holding 0.7256.",
+        "errors": []
+       },
+       {
+        "text": "The permutation importance of d_MolLogP is 0.452 with a standard deviation across folds of 0.05384, and it ranks 1 by importance.",
+        "errors": []
+       },
+       {
+        "text": "Grouping near-copy descriptors reduced the number of descriptors from 207 down to 115 groups.",
+        "errors": []
+       },
+       {
+        "text": "For HGB_both, the RMSE on predictions with a training molecule similarity of 0.6 or higher is 0.5453, whereas the RMSE on predictions with similarity below 0.6 is 0.785.",
+        "errors": []
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "best_attempt": 2,
+ "consensus": [
+  {
+   "text": "The top 2 columns hold 72.56% of the total positive importance, exceeding the 42.4% held by the top 1 column.",
+   "checks": [
+    {
+     "fact": "imp.share_top2",
+     "value": 0.7256
+    },
+    {
+     "fact": "imp.share_top1",
+     "value": 0.424
+    },
+    {
+     "compare": [
+      "imp.share_top2",
+      ">",
+      "imp.share_top1"
+     ]
+    }
+   ],
+   "support": "5/5"
+  },
+  {
+   "text": "Grouping near-copy descriptors changes the total number of descriptor groups from 207 to 115.",
+   "checks": [
+    {
+     "fact": "cluster.n_descriptors",
+     "value": 207
+    },
+    {
+     "fact": "cluster.n_groups",
+     "value": 115
+    },
+    {
+     "compare": [
+      "cluster.n_descriptors",
+      ">",
+      "cluster.n_groups"
+     ]
+    }
+   ],
+   "support": "5/5"
+  },
+  {
+   "text": "For HGB_both, the RMSE on predictions with a training molecule similarity of 0.6 or greater is 0.5453, while the RMSE on molecules with similarity below 0.6 is 0.785.",
+   "checks": [
+    {
+     "fact": "sim.0.6.rmse_kept",
+     "value": 0.5453
+    },
+    {
+     "fact": "sim.0.6.rmse_rest",
+     "value": 0.785
+    },
+    {
+     "compare": [
+      "sim.0.6.rmse_kept",
+      "<",
+      "sim.0.6.rmse_rest"
+     ]
+    }
+   ],
+   "support": "3/5"
+  },
+  {
+   "text": "On scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, which is lower than the RMSE of 0.707 for HGB_desc and 0.866 for HGB_fp.",
+   "checks": [
+    {
+     "fact": "rmse.scaffold.HGB_both",
+     "value": 0.6846
+    },
+    {
+     "fact": "rmse.scaffold.HGB_desc",
+     "value": 0.707
+    },
+    {
+     "fact": "rmse.scaffold.HGB_fp",
+     "value": 0.866
+    },
+    {
+     "compare": [
+      "rmse.scaffold.HGB_both",
+      "<",
+      "rmse.scaffold.HGB_desc"
+     ]
+    },
+    {
+     "compare": [
+      "rmse.scaffold.HGB_desc",
+      "<",
+      "rmse.scaffold.HGB_fp"
+     ]
+    }
+   ],
+   "support": "3/5"
+  },
+  {
+   "text": "The permutation importance of d_MolLogP is 0.452 with a standard deviation across folds of 0.05384, and its rank by importance is 1.",
+   "checks": [
+    {
+     "fact": "imp.d_MolLogP",
+     "value": 0.452
+    },
+    {
+     "fact": "imp_sd.d_MolLogP",
+     "value": 0.05384
+    },
+    {
+     "fact": "rank.d_MolLogP",
+     "value": 1
+    }
+   ],
+   "support": "3/5"
+  }
+ ],
+ "single_attempt_only": [
+  {
+   "text": "For the scaffold cross-validation folds, HGB_both achieved an RMSE of 0.6846, whereas the mean baseline B0_mean yielded an RMSE of 1.201.",
+   "checks": [
+    {
+     "fact": "rmse.scaffold.HGB_both",
+     "value": 0.6846
+    },
+    {
+     "fact": "rmse.scaffold.B0_mean",
+     "value": 1.201
+    }
+   ],
+   "support": "1/5"
+  },
+  {
+   "text": "Comparing the model configurations on scaffold folds, HGB_both has a lower error than HGB_desc, with a difference of -0.022 and a 95% bootstrap confidence interval ranging from -0.029 to -0.015.",
+   "checks": [
+    {
+     "fact": "pair.HGB_both_vs_HGB_desc.diff",
+     "value": -0.022
+    },
+    {
+     "fact": "pair.HGB_both_vs_HGB_desc.ci_low",
+     "value": -0.029
+    },
+    {
+     "fact": "pair.HGB_both_vs_HGB_desc.ci_high",
+     "value": -0.015
+    },
+    {
+     "compare": [
+      "pair.HGB_both_vs_HGB_desc.diff",
+      "<",
+      0
+     ]
+    }
+   ],
+   "support": "1/5"
+  },
+  {
+   "text": "The scaffold RMSE of B0_mean is 1.201, while B1_ridge_desc achieves 0.8652.",
+   "checks": [
+    {
+     "fact": "rmse.scaffold.B0_mean",
+     "value": 1.201
+    },
+    {
+     "fact": "rmse.scaffold.B1_ridge_desc",
+     "value": 0.8652
+    },
+    {
+     "compare": [
+      "rmse.scaffold.B0_mean",
+      ">",
+      "rmse.scaffold.B1_ridge_desc"
+     ]
+    }
+   ],
+   "support": "1/5"
+  },
+  {
+   "text": "On scaffold cross-validation folds, HGB_both achieves an RMSE of 0.6846, which is lower than the RMSE of 0.866 for HGB_fp.",
+   "checks": [
+    {
+     "fact": "rmse.scaffold.HGB_both",
+     "value": 0.6846
+    },
+    {
+     "compare": [
+      "rmse.scaffold.HGB_both",
+      "<",
+      "rmse.scaffold.HGB_fp"
+     ]
+    },
+    {
+     "fact": "rmse.scaffold.HGB_fp",
+     "value": 0.866
+    }
+   ],
+   "support": "1/5"
+  },
+  {
+   "text": "The scaffold RMSE minus random RMSE gap is 0.06047 for HGB_both and 0.05915 for MLP_both.",
+   "checks": [
+    {
+     "fact": "rmse_gap.HGB_both",
+     "value": 0.06047
+    },
+    {
+     "fact": "rmse_gap.MLP_both",
+     "value": 0.05915
+    }
+   ],
+   "support": "1/5"
+  },
+  {
+   "text": "For HGB_both, molecules with a similarity of 0.5 or greater have an RMSE of 0.5804 and cover 0.614 of predictions, whereas molecules with similarity below 0.5 have an RMSE of 0.8237.",
+   "checks": [
+    {
+     "fact": "sim.0.5.rmse_kept",
+     "value": 0.5804
+    },
+    {
+     "fact": "sim.0.5.coverage",
+     "value": 0.614
+    },
+    {
+     "fact": "sim.0.5.rmse_rest",
+     "value": 0.8237
+    },
+    {
+     "compare": [
+      "sim.0.5.coverage",
+      ">=",
+      0.5
+     ]
+    }
+   ],
+   "support": "1/5"
+  },
+  {
+   "text": "The random cross-validation RMSE for HGB_both is 0.6242, compared to 0.6846 on scaffold cross-validation, showing a gap of 0.06047.",
+   "checks": [
+    {
+     "fact": "rmse.random.HGB_both",
+     "value": 0.6242
+    },
+    {
+     "fact": "rmse.scaffold.HGB_both",
+     "value": 0.6846
+    },
+    {
+     "fact": "rmse_gap.HGB_both",
+     "value": 0.06047
+    },
+    {
+     "compare": [
+      "rmse.scaffold.HGB_both",
+      ">",
+      "rmse.random.HGB_both"
+     ]
+    }
+   ],
+   "support": "1/5"
+  },
+  {
+   "text": "Among the top 10 columns by importance, 9 are descriptors.",
+   "checks": [
+    {
+     "fact": "imp.top10_n_descriptors",
+     "value": 9
+    },
+    {
+     "compare": [
+      "imp.top10_n_descriptors",
+      ">",
+      0
+     ]
+    }
+   ],
+   "support": "1/5"
+  }
+ ],
+ "summary": {
+  "text": "For HGB_both, the model achieved an RMSE of 0.6846 on scaffold cross-validation folds and had a prediction RMSE of 0.5453 for training molecule similarities of 0.6 or greater, compared to 0.785 for similarities below 0.6. Meanwhile, grouping near-copy descriptors changed the total number of descriptor groups from 207 to 115, and the top 2 columns held 72.56% of the total positive importance, exceeding the 42.4% held by the top 1 column.\n\n* The RMSE of 0.6846 for HGB_both on scaffold cross-validation folds was lower than the RMSE of 0.707 for HGB_desc and 0.866 for HGB_fp.\n* For HGB_both, the RMSE on predictions with a training molecule similarity of 0.6 or greater was 0.5453.\n* The RMSE for HGB_both on molecules with a training molecule similarity below 0.6 was 0.785.\n* Grouping near-copy descriptors changed the total number of descriptor groups from 207 to 115.\n* The top 2 columns held 72.56% of the total positive importance, exceeding the 42.4% held by the top 1 column.\n* The permutation importance of d_MolLogP was 0.452 with a standard deviation across folds of 0.05384, and its rank by importance was 1.",
+  "source": "writer",
+  "rewrites": 0
+ }
+}

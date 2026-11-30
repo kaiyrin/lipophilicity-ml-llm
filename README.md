@@ -1,289 +1,222 @@
 # Predicting lipophilicity (logD) from molecular structure
 
-This primarily a machine-learning project on a chemistry dataset. A model reads a molecule's structure and predicts the lipophilicity ( at**logD at pH 7.4**) from its structure. The main questions are how well they do on **chemical families they have never seen**, how error changes for molecules **unlike the training data**, and **which features** the best model relies on (by`permutation_importance`, `PartialDependenceDisplay`). Then an LLM then puts the analysis results into plain English.
+This primarily a machine-learning project on a chemistry dataset. A model reads a molecule's structure and predicts the lipophilicity ( at**logD at pH 7.4**) from its structure. I wanted to answer three ML questions:
+1. How well do models do on **chemical families they have never seen** (scaffold split vs random split)?
+2. Does error grow for molecules **unlike the training data**?
+3. Which input columns does the best model **rely on** (permutation importance)?
+A final step lets an LLM summarise the results, but **every claim it makes is checked in code** against the computed numbers.
 
-I am an ML student, not a chemist. The README therefore also explains the chemistry vocabulary and tools (SMILES, ChEMBL, RDKit, fingerprints, scaffolds) as I understood them while building this.
+I'm an ML student, not a chemist. I explain the chemistry terms as I understood them while building this; corrections are welcome.
 
-**Attention!** This is not ful XAI,  there is No SHAP, LIME or counterfactuals; nothing says why *this* molecule got *this* value. It is my first attempt for **global, light** explanation of individual predictions and highlighting Permutation importance by how much a column is used, not whether higher values raise or lower logD.
+**Attention!** This is not ful XAI, there is No SHAP, LIME or counterfactuals; nothing says why *this* molecule got *this* value. It is my first attempt for **global, light** explanation of individual predictions and highlighting Permutation importance by how much a column is used, not whether higher values raise or lower logD.
 
 ---
-## 1. The problem in plain terms
+## 0. Quick start
 
-| Term                      | Meaning                                                                                                                                                                                                                                                          |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **logD** (my target, `y`) | A measured number for how a compound distributes between an oily solvent (octanol) and water at a given acidity (pH 7.4 in this dataset). Higher = more oil-loving. Drug chemists care because it influences how a compound is absorbed and behaves in the body. |
-| **Input `X`**             | A molecule, written as text (a SMILES string), turned into numbers (descriptors + fingerprint bits).                                                                                                                                                             |
-| **Task**                  | Regression: SMILES → logD.                                                                                                                                                                                                                                       |
-| **Why scaffold splits**   | A molecule's core ring system with the side groups removed. Molecules that share a scaffold form a chemical "family".                              |
+### 1. Environment
 
-%%Dataset: the *Lipophilicity* set from MoleculeNet / DeepChem, about 4,200 compounds measured by AstraZeneca and deposited in ChEMBL. Raw columns: `CMPD_CHEMBLID` (ID), `smiles` (input), `exp` (label, renamed `logd`).%%
-
-## 2. Headline results
-
-All numbers are RMSE in logD units, mean over 3 seeds × 5 folds, on the **scaffold split** unless stated.
-
-- **Starting point:** predicting the mean gives **1.201**, which is the SD of logD.
-- **Best model: `HGB_both`** (gradient-boosted trees on descriptors + fingerprint) scores **0.685** on new families, versus **0.624** on a random split. New families cost about **+0.06 RMSE** for every model, so the penalty is very modest.
-- **Trees beat linear and nearest-neighbour** by clear margins (95% CIs exclude 0). A neural net (`MLP_both`) is **statistically tied** with the trees.
-- **Predictions are less reliable for unfamiliar molecules.** For each test molecule I measured its
-  similarity (0–1) to the closest molecule in the training set. If we only kept molecules with
-  similarity ≥ 0.5 (61% of them), their RMSE would be **0.58**; the other 39% have RMSE **0.82** (all together: 0.685). The model does not refuse predictions itself. This shows where a similarity cut-off *could* be set.
-- **Light explainability:** Two input columns account for about 73% of
-  the model's total permutation importance (how much the error rises when that column is shuffled):
-  - `MolLogP`, a computed estimate of oil-loving-ness from the atoms (a formula-based cousin of the target);
-  - `fr_COO`, the number of carboxylic-acid groups. These are usually charged at pH 7.4, and charged molecules prefer water, so more of them means lower logD.
-
-
-## 3. Quick start
-### 3.1 Environment
-
-RDKit must come from **conda**. A pip install can fail with confusing errors on some systems.
+I ran everything in a plain virtual environment with **Python 3.14** on macOS.
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate    # Windows: .venv\Scripts\activate
+pip install -r requirements.txt python-dotenv google-genai
+```
 
-conda create -n logd python=3.12 -y # any recent Python (3.11+) should do: pandas 3 / numpy 2 need it
-conda activate logd
-conda install -c conda-forge rdkit=2026.09.1 -y # conda writes the month zero-padded
-# everything else via pip, without the rdkit line (conda already installed it):
-grep -v -E "^(rdkit|appnope|torch)" requirements.txt > requirements_pip.txt # macOS/Linux; on Windows delete those lines by hand
+Key pinned versions (`requirements.txt`): `rdkit==2026.9.1`, `scikit-learn==1.9.1`.
+
+If `pip install rdkit` fails on your system, use conda for RDKit and pip for the rest:
+```bash
+conda create -n logd python=3.12 -y && conda activate logd
+conda install -c conda-forge rdkit=2026.09.1 -y
+grep -v -E "^(rdkit|appnope|torch)" requirements.txt > requirements_pip.txt
 pip install -r requirements_pip.txt python-dotenv google-genai
 ```
-
-
-%%Pinned in `requirements.txt` (key ones): `rdkit==2026.9.1`, `scikit-learn==1.9.1`, `pandas==3.1.1`, `numpy==2.5.5`, `scipy==1.18.1`, `pyarrow==26.0.1` (parquet files), `PyYAML==6.0.3`.%%
-
-### 3.2 The `.env` file (only needed for the LLM summary)
-
-The last step can ask Google's Gemini model to turn the results into a short plain-English summary. For that it needs an API key, which you keep in a file called `.env` in the project root (next to`README.md`).
-1. Get a free key at [Google AI Studio](https://aistudio.google.com/apikey).
-2. Create `.env` with:
-
-   ```ini
-   GEMINI_API_KEY=your-key-here
-   GEMINI_MODEL=gemini-2.5-flash-lite   # optional; this is the script's default
-   ```
-   
-%%Without a key everything still runs: step 05 writes `xai_facts.json`, skips the LLM, and prints the instruction text so you can paste it plus the JSON into any chat.%%
-
-### 3.3 Run
-
+### 2. Run
 ```bash
 python scripts/run_all.py # runs only the steps whose output is missing
-python scripts/run_all.py --force 02_cv_ladder # rerun one step
-python scripts/run_all.py --force all # rerun everything
+python scripts/run_all.py --force 04_reasoning # rerun one step
+python scripts/run_all.py --force all          # rerun everything 
 ```
-## 4. Repository layout
+
+%%Steps 00–03 need no API key. Without a key, step 04 writes `reports/reasoning_facts.json` and stops.%%
+
+### 3. The LLM step (optional): Gemini by default
+
+The reasoning layer was built and tested with **Google Gemini** through the `google-genai` package. Create a `.env` file in the project root (it is in `.gitignore`):
+
+```ini
+GEMINI_API_KEY=your-key-here            # free key: https://aistudio.google.com/apikey
+GEMINI_MODEL=gemini-3.5-flash-lite      # the model I used; any Gemini model name works
+```
+
+If `GEMINI_MODEL` is missing, the script falls back to `gemini-2.5-flash-lite`. Free-tier keys have request limits; a run makes at most about `n_samples × 2 + 3` calls (`config.yaml → reasoning`).
+
+**Using a different LLM.** Only one class talks to the API: `Gemini` in `src/reasoning.py`. Everything else (verifier, voting, writer) is provider-independent. To switch:
+
+1. Write a class with the same method and return value:
+   ```python
+   class MyLLM:
+       def ask(self, system, prompt, temperature, top_p=0.95, json_mode=True, logprobs=False):
+           text = ...            # call your provider (OpenAI, a local model, a plain HTTP request, ...)
+           return text, None     # second value = average log-probability, or None
+   ```
+2. In `scripts/04_reasoning.py`, replace `Gemini(model, key)` with `MyLLM(...)` and load your own key from `.env`.
+- If your provider has no JSON mode, that's fine: `parse()` extracts the JSON from plain text. 
+- If you prefer no SDK at all, the same `ask()` can be written with Python's built-in `urllib` against the provider's REST endpoint.
+
+### Repository layout
 
 ```
 .
-├── config.yaml # every setting in one place
-├── .env # API key (not committed)
+├── config.yaml          # every setting in one place
+├── .env                 # API key (not committed)
 ├── requirements.txt
 ├── data/
-│ ├── raw/Lipophilicity.csv
-│ └── processed/ # molecules.parquet, features.parquet, oof.parquet
-├── reports/ # permutation_importance*.csv, descriptor_clusters.csv, xai_facts.json, xai_summary.txt
-├── scripts/ # numbered steps + run_all.py
-└── src/ # config, data, features, scaffold, models, validate
+│   ├── raw/             # Lipophilicity.csv
+│   └── processed/       # molecules.parquet, features.parquet, oof.parquet
+├── reports/             # pair_tests.json, permutation_importance*.csv, descriptor_clusters.csv,
+│                        # reasoning_facts.json, reasoning_trace.json, reasoning_summary.txt, distill_traces.jsonl
+├── scripts/             # 00–04 numbered steps + run_all.py
+└── src/                 # data, features, scaffold, models, validate, reasoning
 
 ```
 
+### Pipeline
 
-## 5. Pipeline, step by step
+| Step | Script | What it does | Output |
+|---|---|---|---|
+| 0 | `00_download.py` | Downloads the CSV, checks its MD5 | `data/raw/Lipophilicity.csv` |
+| 1 | `01_build_data.py` | Cleans molecules, merges duplicates, adds scaffolds, builds features | `molecules.parquet`, `features.parquet` |
+| 2 | `02_cv_ladder.py` | CV ladder on random and scaffold folds, paired bootstrap, error vs similarity | `oof.parquet`, `reports/pair_tests.json` |
+| 3 | `03_analysis_interp.py` | Permutation importance, near-copy grouping, grouped rerun | `reports/permutation_importance*.csv`, `descriptor_clusters.csv` |
+| 4 | `04_reasoning.py` | Builds facts, LLM proposes claims, code verifies, refines, votes, writes summary | `reports/reasoning_*.json`, `reasoning_summary.txt`, `distill_traces.jsonl` |
 
+## 1. The problem in plain terms
 
-| Step | Script                  | What it does                                                                                                                  | Output                                  |
-| ---- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
-| 0    | `00_download.py`        | Downloads the CSV, checks its MD5 fingerprint                                                                                 | `data/raw/Lipophilicity.csv`            |
-| 1    | `01_build_data.py`      | Cleans molecules, merges duplicates, adds scaffolds, builds features, prints a data report                                    | `molecules.parquet`, `features.parquet` |
-| 3    | `02_cv_ladder.py`       | Cross-validates the model ladder on random and scaffold folds, bootstraps pairwise differences, tests the "I don't know" flag | `oof.parquet` + printed tables          |
-| 4    | `03_analysis_interp.py` | Permutation importance, near-copy grouping, five hypothesis checks                                                            | `reports/*.csv`                         |
-| 5    | `04_reasoning.py`     | Packs the checked facts into JSON and has an LLM word them                                                                    | `reasoning.json`   |
+| Term | Meaning (as I use it here) |
+|---|---|
+| **logD (pH 7.4)** | The target `y`. How a compound splits between octanol (oily) and water at pH 7.4. Higher = more oil-loving. It matters in drug design because it affects absorption and distribution. |
+| **SMILES** | A molecule written as text, e.g. `CC(=O)O` (acetic acid). |
+| **RDKit** | Open-source library that reads SMILES and computes features. |
+| **Descriptors** (`d_*`) | 207 numbers per molecule (weight, polar surface area, group counts, a calculated logP, …). |
+| **Morgan fingerprint** (`fp_*`) | 1,024 bits; each says whether some small substructure (radius 2) is present. Different substructures can share a bit. |
+| **Jaccard / Tanimoto similarity** | Overlap of two fingerprints: shared bits ÷ bits in either. 1 = identical, 0 = nothing shared. |
+| **Murcko scaffold** | The ring system of a molecule with side chains removed: its "family". |
+| **Scaffold split** | Each family goes entirely into one fold, so test molecules come from families the model never saw. This is closer to real use (new chemistry) than a random split. |
+## 2. Data
 
-## 6. Working with chemistry data: tools and concepts
+*Lipophilicity* from MoleculeNet / DeepChem: 4,200 compounds measured by AstraZeneca (ChEMBL). After cleaning: **4,102 unique molecules**, 2,408 scaffolds, logD from −1.5 to 4.5 (SD 1.20).
 
-### What each tool is, and where it appears
+| Decision | Choice | Why (ML view) |
+|---|---|---|
+| Salts | Keep the largest fragment | The counter-ion isn't the compound being measured |
+| Duplicates and stereoisomers | Merge, average logD | The features can't tell them apart; keeping both would leak test molecules into training |
+| Descriptors | Values with \|x\| > 1e6 → NaN; drop constant columns | Avoid broken scaling; trees handle NaN, Ridge/MLP get an imputer |
+| Features | 207 descriptors + 1,024 bits = **1,231 columns** | |
 
+## 3. Models ("the ladder")
 
-| Tool / concept                  | In one line                                                                                                                                               | Where in the code                                                 |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| **SMILES**                      | A molecule written as text, e.g. `CC(=O)O`                                                                                                                | the `smiles` column; parsed in `src/data.py`                      |
-| **ChEMBL**                      | Public database of bioactive molecules run by EMBL-EBI; the source of this dataset and its IDs                                                            | `CMPD_CHEMBLID`                                                   |
-| **RDKit**                       | Open-source cheminformatics library: parses SMILES, standardises structures, computes descriptors, fingerprints and scaffolds                             | `src/data.py`, `src/features.py`                                  |
-| **Descriptors** (`d_*`)         | About 200 numbers RDKit computes per molecule (weight, polar surface area, counts of groups, a calculated logP, ...)                                      | `Descriptors.CalcMolDescriptors`                                  |
-| **Morgan fingerprint** (`fp_*`) | A 1,024-bit vector; each bit flags whether some small circular substructure (radius 2) occurs. Different substructures can share a bit (hash collisions). | `rdFingerprintGenerator`, `morgan_radius: 2`, `morgan_bits: 1024` |
-| **Tanimoto / Jaccard**          | Overlap of two bit vectors: shared bits ÷ bits in either. Same thing for binary fingerprints.                                                             | kNN metric; the "I don't know" similarity                         |
-| **Murcko scaffold**             | A molecule stripped down to its ring systems and linkers: its "family" label                                                                              | `add_scaffold`, the grouping for scaffold CV                      |
-| **Stereoisomers**               | Same atoms and bonds, different 3D arrangement. Descriptors and fingerprints mostly can't tell them apart.                                                | merged in `merge_duplicates`                                      
+Each rung changes one thing, so comparisons are interpretable. Hyperparameters are fixed in `config.yaml`; only Ridge's alpha is tuned (inside each training fold).
 
-  
-### The pipeline on a toy molecule
+| Model | Features | Question |
+|---|---|---|
+| `B0_mean` | none | Error with no information (the floor) |
+| `B1_ridge_desc` | descriptors | Is a linear model enough? |
+| `B2_knn_fp` | fingerprint | Does "copy the 5 most similar molecules" work? |
+| `HGB_desc` / `HGB_fp` / `HGB_both` | desc / fp / both | Which representation carries the signal? (same settings) |
+| `MLP_both` | both | Does a small neural net beat trees on ~4,000 molecules? |
+**Evaluation:** 5-fold CV × 3 seeds, random and scaffold splits. Every molecule gets one out-of-fold prediction per model (`oof.parquet`). "Is A better than B?" is tested with a **paired bootstrap over scaffold families** (2,000 resamples, 95% CI).
+## 4. Results (RMSE in logD units, scaffold split unless stated)
 
-Illustrative only; it mirrors what `src/data.py` and `src/features.py` do.
+| Model | Random | Scaffold | Gap | R² (scaffold) |
+|---|---:|---:|---:|---:|
+| B0_mean | 1.201 | 1.201 | 0.001 | 0.00 |
+| B1_ridge_desc | 0.817 | 0.865 | 0.048 | 0.48 |
+| B2_knn_fp | 0.924 | 1.006 | 0.082 | 0.30 |
+| HGB_desc | 0.645 | 0.707 | 0.062 | 0.65 |
+| HGB_fp | 0.800 | 0.866 | 0.066 | 0.48 |
+| **HGB_both** | **0.624** | **0.685** | 0.060 | 0.67 |
+| MLP_both | 0.639 | 0.699 | 0.059 | 0.66 |
 
+| Is A better than B? | RMSE(A) − RMSE(B) | 95% CI | Reading |
+|---|---:|---|---|
+| HGB_both vs HGB_desc | −0.022 | [−0.029, −0.015] | Fingerprint adds a little |
+| HGB_fp vs HGB_desc | +0.159 | [0.136, 0.182] | Descriptors carry most of the signal |
+| HGB_desc vs B1_ridge_desc | −0.158 | [−0.206, −0.116] | Trees beat a linear model |
+| HGB_fp vs B2_knn_fp | −0.140 | [−0.161, −0.117] | Learned trees beat copying neighbours |
+| MLP_both vs HGB_both | +0.014 | [−0.004, 0.033] | **Tied** |
+**Takeaways**
+- Unseen families cost about **+0.06 RMSE** for most models: a real but modest penalty.
+- **HGB_both and MLP_both are statistically tied** (~0.69–0.70); both clearly beat the linear and  nearest-neighbour baselines.
+- **Error grows for unfamiliar molecules** (HGB_both). This is an analysis only; the model does not refuse anything:
 
-```python
+| Keep molecules with similarity ≥ t | Coverage | RMSE kept | RMSE rest |
+|---:|---:|---:|---:|
+| 0.4 | 76.8% | 0.613 | 0.882 |
+| **0.5** | **61.4%** | **0.580** | **0.824** |
+| 0.6 | 46.3% | 0.545 | 0.785 |
 
-from rdkit import Chem
-from rdkit.Chem import Descriptors, rdFingerprintGenerator
-from rdkit.Chem.MolStandardize import rdMolStandardize
-from rdkit.Chem.Scaffolds import MurckoScaffold
+Median nearest-neighbour similarity is 0.69 (random folds) vs 0.58 (scaffold folds). That may be why the scaffold penalty is small (similar molecules still exist across families), but I have not tested this.
+## 5. Light explainability: permutation importance
 
-  
+For each scaffold fold, `HGB_both` is trained, then one column at a time is shuffled in the **test**
+fold and the rise in RMSE is recorded (mean over folds, plus SD across folds). Correlated descriptors can split credit, so descriptors are grouped by correlation (Ward clustering on 1 − |Spearman|, cut 0.5): **207 descriptors → 115 groups**, and the model is rerun with one column per group.
 
-mol = Chem.MolFromSmiles("CC(=O)Oc1ccccc1C(=O)O.[Na]") # text -> molecule object (None if invalid)
-parent = rdMolStandardize.LargestFragmentChooser().choose(mol) # drop the counter-ion
-smiles = Chem.MolToSmiles(parent) # canonical form: one string per structure
-scaffold = MurckoScaffold.MurckoScaffoldSmiles(mol=parent) # family label ("c1ccccc1" for this one)
-desc = Descriptors.CalcMolDescriptors(parent) # dict of ~200 numbers -> d_* columns
-fp = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=1024).GetFingerprintAsNumPy(parent) # 1,024 bits -> fp_* columns
-
-```
-
-
-### Data decisions
-
-| Decision            | Choice                                                                                      | Why                                                                                                 |
-| ------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Sampling            | Keep every valid molecule                                                                   | 4,200 rows is small; subsampling only costs accuracy                                                |
-| Salts / mixtures    | Keep the largest fragment                                                                   | A counter-ion is not the drug and would add fake features                                           |
-| Duplicates          | Merge on structure, take mean logD, keep `n_dup` and `logd_spread`                          | The same molecule must not land in both train and test                                              |
-| Stereoisomers       | Merge them too (key without stereo)                                                         | Features see them as identical, so splitting them would leak                                        |
-| Descriptors         | All RDKit descriptors; absurd values (\|x\| > 1e6) → NaN; drop constant columns and `d_Ipc` | `d_Ipc` is huge-ranged and NaN-heavy and breaks scaling; trees handle NaN, Ridge/MLP get an imputer |
-| Fingerprint         | Morgan radius 2, 1,024 bits; drop constant bits                                             | Standard substructure size; enough bits for ~4,200 molecules                                        |
-| Final feature table | **1,231 columns = 207 descriptors + 1,024 bits**                                            | printed by step 01                                                                                  |
-
-
-## 7. Models: "the ladder"
-
-%%Each rung answers one question; comparing neighbouring rungs changes one thing at a time.%%
-Only fixed hyperparameters are used (see `config.yaml`); there is no per-model tuning apart from Ridge's alpha. That is a deliberate simplification and a limitation.
-
-| Model                              | Features                         | Question it answers                                                                                                           |
-| ---------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `B0_mean`                          | none                             | What error with no chemistry at all? (the floor)                                                                              |
-| `B1_ridge_desc`                    | descriptors                      | Is logD roughly linear in the descriptors? Ridge's alpha is chosen by scaffold CV *inside* each training fold.                |
-| `B2_knn_fp`                        | fingerprint                      | Can "copy the most similar known molecules" work? (k=5, Jaccard distance)                                                     |
-| `HGB_desc` / `HGB_fp` / `HGB_both` | descriptors / fingerprint / both | Which representation carries the signal? Identical settings for all three, so differences come from the features, not tuning. |
-| `MLP_both`                         | both                             | Does a neural net beat trees on ~4,200 molecules? Descriptors are scaled; fingerprint bits pass through untouched.            |
-
-## 8. Evaluation design
-
-
-* **Scaffold-grouped CV:** each chemical family goes entirely to one fold (`src/scaffold.py`). A **random split** is run alongside to measure the gap.
-* **Out-of-fold (OOF) table:** every molecule gets one honest prediction per model and seed, saved to `oof.parquet`. All tables and tests are computed from it.
-* **Paired family bootstrap** (`src/validate.py`): to ask "is A really better than B?", whole scaffold families are resampled 2,000 times and the RMSE difference is recomputed. Model A is better only if the whole 95% CI is below 0.
-* **"Knows its limits":** for each test molecule, the similarity to its nearest **training** molecule (computed per fold) is the confidence signal. Molecules below a threshold *t* are refused. Coverage is always reported next to the error, because refusing most molecules makes the rest look good without being useful. Thresholds were fixed in advance, not tuned on test errors.
-
-## 9. Results
-
-Run: 3 seeds × 5 folds; numbers are from my run of `02_cv_ladder.py`.
-
-### 9.1 RMSE by split
-
-| Model         |    Random |  Scaffold | Gap (scaffold − random) |
-| ------------- | --------: | --------: | ----------------------: |
-| B0_mean       |     1.201 |     1.201 |                   0.001 |
-| B1_ridge_desc |     0.817 |     0.865 |                   0.048 |
-| B2_knn_fp     |     0.924 |     1.006 |                   0.082 |
-| HGB_desc      |     0.645 |     0.707 |                   0.062 |
-| HGB_fp        |     0.800 |     0.866 |                   0.066 |
-| **HGB_both**  | **0.624** | **0.685** |                   0.060 |
-| MLP_both      |     0.639 |     0.699 |                   0.059 |
-
-### 9.2 Scaffold split, other metrics
-
-| Model         |      RMSE | SD over seeds |   MAE |     R² | Spearman |
-| ------------- | --------: | ------------: | ----: | -----: | -------: |
-| B0_mean       |     1.201 |         0.001 | 0.971 | −0.002 |   −0.055 |
-| B1_ridge_desc |     0.865 |         0.009 | 0.658 |  0.480 |    0.714 |
-| B2_knn_fp     |     1.006 |         0.009 | 0.773 |  0.298 |    0.538 |
-| HGB_desc      |     0.707 |         0.006 | 0.538 |  0.653 |    0.789 |
-| HGB_fp        |     0.866 |         0.006 | 0.671 |  0.479 |    0.676 |
-| **HGB_both**  | **0.685** |         0.004 | 0.519 |  0.674 |    0.805 |
-| MLP_both      |     0.699 |         0.006 | 0.521 |  0.661 |    0.810 |
-
-### 9.3 Is model A really better than B? (scaffold split, RMSE(A) − RMSE(B), 95% CI)
-
-| A vs B                    | What it isolates                   | Difference | 95% CI           | Verdict                 |
-| ------------------------- | ---------------------------------- | ---------: | ---------------- | ----------------------- |
-| HGB_both vs HGB_desc      | does the fingerprint add anything? |     −0.022 | [−0.029, −0.015] | A better (small)        |
-| HGB_fp vs HGB_desc        | fingerprint vs descriptors         |     +0.159 | [0.136, 0.182]   | descriptors better      |
-| HGB_desc vs B1_ridge_desc | trees vs linear                    |     −0.158 | [−0.206, −0.116] | trees better            |
-| HGB_fp vs B2_knn_fp       | learned rules vs copy neighbours   |     −0.140 | [−0.161, −0.117] | HGB better              |
-| MLP_both vs HGB_both      | neural net vs trees                |     +0.014 | [−0.004, 0.033]  | **no clear difference** |
-
-### 9.4 The "I don't know" flag (HGB_both, scaffold split)
-
-
-Overall RMSE of all molecules: 0.685.
-
-
-| Refuse if similarity < t |  Coverage | RMSE (predicted) | RMSE (refused) |
-| -----------------------: | --------: | ---------------: | -------------: |
-|                      0.3 |     93.6% |            0.661 |          0.963 |
-|                      0.4 |     76.8% |            0.613 |          0.882 |
-|                  **0.5** | **61.4%** |        **0.580** |      **0.824** |
-|                      0.6 |     46.3% |            0.545 |          0.785 |
-|                      0.7 |     26.7% |            0.527 |          0.734 |
-
-Median nearest-neighbour similarity to the training set is **0.69** on random folds and **0.58** on scaffold folds (10th percentile 0.34 vs 0.32). That gap is a plausible reason why the scaffold penalty is small: even a scaffold split leaves some similar molecules in training. I have not tested this explanation.
-## 10. Light XAI with an LLM that communicates, not creates
-
-### 10.1 What the pipeline does
-
-1. **Importance (`04`):** for each scaffold fold, train `HGB_both`, shuffle one column at a time on the **test** molecules, and record how much RMSE grows (permutation importance, 5 repeats, seed 0).
-2. **Near-copies:** 207 descriptors are grouped into **115 clusters** (Ward linkage cut at distance 0.5 on 1 − |Spearman correlation|; 74 singletons, largest cluster 21). The model is retrained with one representative per cluster plus all fingerprint bits (1,139 columns) to check whether correlated columns were splitting each other's credit.
-3. **Five ML hypotheses, each with a rule fixed in advance** (`04`/`05`): the code computes the numbers and the verdict.
-4. **LLM wording (`05`):** the checked facts go into `xai_facts.json`; Gemini (via `google-genai`, `temperature=0`) turns them into a short summary. The prompt forbids new facts, chemistry explanations and causal claims. A **number guard** warns if the reply contains a number that is not in the facts.
-
-The LLM never sees molecules, data or raw importances, only the JSON the code built.
-
-### 10.2 Results
-
-Top columns by permutation importance (RMSE increase when shuffled; 1,231 columns in total):
-
-| Rank | Column | Importance | After collapsing near-copies |
+| Rank | Column | Importance (fold SD) | After grouping |
 |---:|---|---:|---:|
-| 1 | `d_MolLogP` | 0.452 | 0.443 |
-| 2 | `d_fr_COO` | 0.322 | 0.324 |
-| 3 | `d_VSA_EState5` | 0.017 | 0.018 |
-| 4 | `d_PEOE_VSA13` | 0.013 | 0.013 |
-| 5 | `fp_284` | 0.011 | 0.012 |
+| 1 | `d_MolLogP` | 0.452 (0.054) | 0.443 |
+| 2 | `d_fr_COO` | 0.322 (0.073) | 0.324 |
+| 3 | `d_VSA_EState5` | 0.017 (0.008) | 0.018 |
+| 4 | `d_PEOE_VSA13` | 0.013 (0.004) | 0.013 |
+| 5 | `fp_284` | 0.011 (0.006) | 0.012 |
 
+- The top 2 columns hold **73%** of total positive importance; the top 10 hold 80%.
+- 614 of 1,231 columns (49.9%) have importance ≤ 0; only 75 are above 0.001.
+- 9 of the top 10 are descriptors, consistent with the ladder.
+- Grouping barely changes the top two, so near-copies were not hiding their importance.
+## 6. Reasoning layer: an LLM whose claims are checked
 
-- The top two columns hold about 73% of total importance; the top 10 hold 80%.
-- 614 of 1,231 columns (49.9%) have importance ≤ 0, and only 75 are above 0.001.
-- 9 of the top 10 columns are descriptors, which matches the ladder (descriptors beat fingerprint).
-- Collapsing near-copies barely changes the top two (−2% and +0.8%), and they stay in the top two.
+The LLM never sees molecules or models, only `reasoning_facts.json`: 99 numbers built by code from the
+steps above (RMSEs, pair tests, similarity results, importances, groups), each with a short description.
+1. **Sample:** Gemini answers 5 times (temperature 0.8). Each claim must cite the facts it uses.
+2. **Verify (code):** each claim is checked; reward = verified findings ÷ max(claims, 4).
+3. **Refine:** failed claims go back with the verifier's error list, once.
+4. **Vote:** a finding is kept only if at least half of the working attempts found it.
+5. **Write:** a summary is written from the kept findings only, then checked again; if it fails, the verified claims are used as bullets instead.
 
-*Background for non-chemists, not claimed as a finding:* `d_MolLogP` is RDKit's calculated estimate
-of lipophilicity (Crippen logP) and `d_fr_COO` counts carboxylic-acid groups. The analysis treats
-both purely as column names.
+| Checked by code | Not checked |
+|---|---|
+| Every number: value, sign, precision | Whether a word like "weaker" matches the direction of its comparison |
+| Every comparison (`>`, `<`, `~`) | The overall meaning of a sentence |
+| Superlatives and "all" need full comparisons | Anything chemical (column names are treated as labels) |
+| The claim depends on the data (fails when facts are shuffled) | |
+| No causal wording ("causes", "drives", "explains", …) | |
 
-### 10.3 The reasoning layer
+**Output from my run** (`reports/reasoning_summary.txt`, unedited; 5/5 attempts fully verified, 5 findings agreed):
 
-## 11. Configuration (`config.yaml`)
-| Key                                         | Value                                                            | Notes                                                                   |
-| ------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `data.url`, `data.md5`                      | DeepChem S3 link, checksum                                       | MD5 is a fingerprint of the file's contents; a mismatch only warns     |
-| `data.raw_file`                             | `data/raw/Lipophilicity.csv`                                     | where the download is saved                                             |
-| `data.smiles_col` / `target_col` / `id_col` | `smiles` / `exp` / `CMPD_CHEMBLID`                               | raw column names                                                        |
-| `data.merge_stereo`                         | `true`                                                           | stereoisomers look identical to the features, so they are merged        |
-| `features.morgan_radius` / `morgan_bits`    | 2 / 1024                                                         | fingerprint size                                                        |
-| `features.desc_abs_max`                     | 1,000,000                                                        | larger \|value\| → NaN                                                  |
-| `paths.raw` / `processed` / `reports`       | `data/raw` / `data/processed` / `reports`                        | output folders                                                          |
-| `cv.splits`                                 | `[scaffold]`                                                     | scaffold = unseen chemical families                                     |
-| `cv.n_splits`, `cv.seeds`                   | 5, `[0, 1, 2]`                                                   | use `[0]` for a quick run                                               |
-| `models.ridge_alphas`                       | `[-3, 3, 12]`                                                    | arguments of `np.logspace`: 12 values from 0.001 to 1000                |
-| `models.knn_k`                              | 5                                                                |                                                                         |
-| `models.hgb`                                | 500 iterations, lr 0.05, L2 = 1.0, no early stopping             | same for all three HGB rows                                             |
-| `models.mlp`                                | (256, 128), alpha 0.01, batch 64, 200 iterations, early stopping | early stopping uses a random 10% hold-out, so it is slightly optimistic |
-| `bootstrap.n_boot`, `bootstrap.seed`        | 2000, 0                                                          | seed is separate from `cv.seeds`                                        |
-| `reasoning.n_samples`                       | 5                                                                | LLM attempts per run; a finding is kept if ≥ half of them agree         |
-| `reasoning.temperature`, `reasoning.top_p`  | 0.8, 0.95                                                        | sampling randomness for the attempts (refine uses 0.2, writer uses 0)   |
-| `reasoning.refine_rounds`                   | 1                                                                | how often failed claims are sent back for fixing; 0 turns it off        |
-## 12. Data source, credit and licence
-* Dataset: *Lipophilicity*, MoleculeNet (Wu et al., 2018, "MoleculeNet: a benchmark for molecular machine learning", *Chemical Science*), distributed through DeepChem; original measurements by AstraZeneca, deposited in ChEMBL (CHEMBL3301361).
-* Tools: RDKit, scikit-learn, pandas, scipy, Google Gemini API (`google-genai`).
-* Code licence:  MIT.
+```
+For HGB_both, the model achieved an RMSE of 0.6846 on scaffold cross-validation folds and had a prediction RMSE of 0.5453 for training molecule similarities of 0.6 or greater, compared to 0.785 for similarities below 0.6. Meanwhile, grouping near-copy descriptors changed the total number of descriptor groups from 207 to 115, and the top 2 columns held 72.56% of the total positive importance, exceeding the 42.4% held by the top 1 column.
+
+* The RMSE of 0.6846 for HGB_both on scaffold cross-validation folds was lower than the RMSE of 0.707 for HGB_desc and 0.866 for HGB_fp.
+* For HGB_both, the RMSE on predictions with a training molecule similarity of 0.6 or greater was 0.5453.
+* The RMSE for HGB_both on molecules with a training molecule similarity below 0.6 was 0.785.
+* Grouping near-copy descriptors changed the total number of descriptor groups from 207 to 115.
+* The top 2 columns held 72.56% of the total positive importance, exceeding the 42.4% held by the top 1 column.
+* The permutation importance of d_MolLogP was 0.452 with a standard deviation across folds of 0.05384, and its rank by importance was 1.
+```
+
+Clean runs are also appended to `reports/distill_traces.jsonl` in a format that could be used to train a smaller model later; no model is trained here.
+## 7. Limitations
+
+- One dataset, fixed hyperparameters, no per-molecule explanations.
+- Permutation importance shows what the model uses, not what changes logD.
+- The similarity analysis is offline; no prediction is actually refused.
+- The LLM summary is checked for numbers and comparisons, not for full meaning, and chooses *which* findings to report.
+## 10. Credit and licence
+
+- Data: *Lipophilicity*, MoleculeNet (Wu et al., 2018, *Chemical Science*), via DeepChem; measurements by
+  AstraZeneca, ChEMBL (CHEMBL3301361).
+- Tools: RDKit, scikit-learn, pandas, SciPy, Google Gemini API.
+- Code: MIT licence.
+

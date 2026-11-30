@@ -1,5 +1,5 @@
 """Run the ladder on random and scaffold folds, fill the OOF table, then score it."""
-import sys
+import sys, json
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np, pandas as pd
@@ -21,7 +21,8 @@ PAIRS = [("HGB_both", "HGB_desc"),         # does the fingerprint add anything?
          ("HGB_desc", "B1_ridge_desc"),    # trees vs linear (same features)
          ("HGB_fp", "B2_knn_fp"),          # learned rules vs copy neighbours (same features)
          ("MLP_both", "HGB_both")]         # neural net vs trees (same features)
-
+REP = Path(__file__).resolve().parents[1] / "reports"   # <project>/reports, wherever you run it from
+REP.mkdir(exist_ok=True)
 def nn_jaccard(train_fp, test_fp):
     """For each test molecule: Jaccard similarity to its most similar training molecule."""
     A, B = train_fp.astype(np.float32), test_fp.astype(np.float32)   # bool @ bool would stay bool
@@ -100,10 +101,15 @@ sc = oof[oof.split == "scaffold"]
 err = sc.pivot(index=["seed", "mol_idx"], columns="model", values="err")
 clusters = scaffolds[err.index.get_level_values("mol_idx")]
 print("\nRMSE(A) - RMSE(B), 95% CI.  'A better' = A has lower error")
+pairs = []
 for a, b in PAIRS:
     if a in err.columns and b in err.columns:
-        print(f"{a:10s} vs {b:14s}", rmse_diff_ci(err[a], err[b], clusters, N_BOOT, BOOT_SEED))
+        d, lo, hi, verdict = rmse_diff_ci(err[a], err[b], clusters, N_BOOT, BOOT_SEED)
+        print(f"{a:10s} vs {b:14s}", (d, lo, hi, verdict))
+        pairs.append({"A": a, "B": b, "diff": float(d), "lo": float(lo), "hi": float(hi), "verdict": verdict})
 
+(REP / "pair_tests.json").write_text(json.dumps(pairs, indent=1))
+print(f"pair tests -> {REP / 'pair_tests.json'}")
 # Nearest-neighbour Jaccard similarity to the training set, for each test molecule. The median and 10th percentile are reported for each split type.
 for s in ("random", "scaffold"):
     ns = oof[(oof.split == s) & (oof.model == "HGB_both")].nn_sim
@@ -116,3 +122,4 @@ print(f"{'t':>4} {'coverage':>9} {'RMSE kept':>10} {'RMSE refused':>13}")
 for t in THRESHOLDS:
     keep = ns >= t
     print(f"{t:4.1f} {keep.mean():9.1%} {rmse(e[keep]):10.3f} {rmse(e[~keep]):13.3f}")
+
