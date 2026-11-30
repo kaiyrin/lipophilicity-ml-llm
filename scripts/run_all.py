@@ -17,7 +17,7 @@ STEPS = [
     ("01_build_data.py",       PROC / "features.parquet"),
     ("02_cv_ladder.py",        PROC / "oof.parquet"),                  
     ("03_analysis_interp.py",  REP / "permutation_importance.csv"),  
-    ("04_llm_summary.py",       REP / "xai_facts.json")  
+    ("04_reasoning.py",        REP / "reasoning_trace.json"),    
 ]
 
 ap = argparse.ArgumentParser()

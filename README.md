@@ -266,72 +266,38 @@ Top columns by permutation importance (RMSE increase when shuffled; 1,231 column
 | 5 | `fp_284` | 0.011 | 0.012 |
 
 
-Hypotheses (rules are conventions I set before seeing the numbers; they are not statistical tests):
+- The top two columns hold about 73% of total importance; the top 10 hold 80%.
+- 614 of 1,231 columns (49.9%) have importance ≤ 0, and only 75 are above 0.001.
+- 9 of the top 10 columns are descriptors, which matches the ladder (descriptors beat fingerprint).
+- Collapsing near-copies barely changes the top two (−2% and +0.8%), and they stay in the top two.
 
+*Background for non-chemists, not claimed as a finding:* `d_MolLogP` is RDKit's calculated estimate
+of lipophilicity (Crippen logP) and `d_fr_COO` counts carboxylic-acid groups. The analysis treats
+both purely as column names.
 
-| ID  | Statement                              | Rule                                                                 | Numbers                                             | Verdict               | My reading                                                                                             |
-| --- | -------------------------------------- | -------------------------------------------------------------------- | --------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------ |
-| H1  | Model relies on very few columns       | top-2 hold ≥ 50% of total importance                                 | top-1 42%, top-2 73%, top-10 80%                    | supported             | Strongly true.                                                                                         |
-| H2  | Most columns are not used              | ≥ 50% of columns have importance ≤ 0                                 | 614 of 1,231 (49.9%); only 75 above 0.001           | not supported         | Borderline: it prints as "50%" but misses the rule by one column. Read it as "about half are unused".  |
-| H3  | Top columns are mainly descriptors     | ≥ 6 of top-10 are descriptors                                        | 9 of 10                                             | supported             | Matches the ladder (descriptors beat fingerprint).                                                     |
-| H4  | Near-copies were hiding importance     | a top column has near-copies and its importance rises when collapsed | `d_MolLogP` 0.452 → 0.443; `d_fr_COO` 0.322 → 0.324 | supported by the rule | **The rule is too lenient.** The changes are −2% and +0.8%, so near-copies were *not* hiding anything. |
-| H5  | Top columns stay on top after grouping | top-2 (or representatives) still top-2                               | same two columns before and after                   | supported             | Stable.                                                                                                |
+### 10.3 The reasoning layer
 
-  
-
-The LLM's output (`reports/xai_summary.txt`, unedited):
-  
-
-```
-
-Using 1231 columns and 5 scaffold folds, the HGB_both model was evaluated by measuring the increase in RMSE
-
-when one column is shuffled on test molecules only. Across 5 repeats per column with seed 0, five hypotheses
-
-were tested to examine column importance.
-
-  
-
-H1: supported, with top-1 42%, top-2 73%, top-10 80%; top column d_MolLogP 0.452 (fold SD not saved).
-
-H2: not supported, with 50% of 1231 columns are <= 0; 75 are above 0.001.
-
-H3: supported, with 9 of the top-10 are descriptors, 1 are fingerprint bits.
-
-H4: supported, with d_MolLogP: 1 near-copies, 0.452 alone -> 0.443 collapsed; d_fr_COO: 2 near-copies, 0.322 alone -> 0.324 collapsed.
-
-H5: supported, with before ['d_MolLogP', 'd_fr_COO'], after ['d_MolLogP', 'd_fr_COO'].
-
-  
-
-Limits include that importance shows what the model uses, not what causes the target, and that verdict rules
-
-such as 50% or 6 of 10 were fixed by the author in advance and are not statistical tests.
-
-```
-
-  
-The LLM reproduces the facts faithfully, including the lenient H4 verdict. It does not and cannot catch a weak rule, which is why the rules are written and checked in code.
-
-*Background for non-chemists, not claimed as a finding:* `d_MolLogP` is RDKit's calculated estimate of lipophilicity (Crippen logP) and `d_fr_COO` counts carboxylic-acid groups. The analysis treats both purely as column names.
-
-
-## 10. Configuration (`config.yaml`)
-
+## 11. Configuration (`config.yaml`)
 | Key                                         | Value                                                            | Notes                                                                   |
 | ------------------------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| `data.url`, `data.md5`                      | Deepchem S3 link, checksum                                       | MD5 is a fingerprint of the file's contents                             |
+| `data.url`, `data.md5`                      | DeepChem S3 link, checksum                                       | MD5 is a fingerprint of the file's contents; a mismatch only warns     |
+| `data.raw_file`                             | `data/raw/Lipophilicity.csv`                                     | where the download is saved                                             |
 | `data.smiles_col` / `target_col` / `id_col` | `smiles` / `exp` / `CMPD_CHEMBLID`                               | raw column names                                                        |
+| `data.merge_stereo`                         | `true`                                                           | stereoisomers look identical to the features, so they are merged        |
 | `features.morgan_radius` / `morgan_bits`    | 2 / 1024                                                         | fingerprint size                                                        |
 | `features.desc_abs_max`                     | 1,000,000                                                        | larger \|value\| → NaN                                                  |
+| `paths.raw` / `processed` / `reports`       | `data/raw` / `data/processed` / `reports`                        | output folders                                                          |
+| `cv.splits`                                 | `[scaffold]`                                                     | scaffold = unseen chemical families                                     |
 | `cv.n_splits`, `cv.seeds`                   | 5, `[0, 1, 2]`                                                   | use `[0]` for a quick run                                               |
 | `models.ridge_alphas`                       | `[-3, 3, 12]`                                                    | arguments of `np.logspace`: 12 values from 0.001 to 1000                |
 | `models.knn_k`                              | 5                                                                |                                                                         |
 | `models.hgb`                                | 500 iterations, lr 0.05, L2 = 1.0, no early stopping             | same for all three HGB rows                                             |
 | `models.mlp`                                | (256, 128), alpha 0.01, batch 64, 200 iterations, early stopping | early stopping uses a random 10% hold-out, so it is slightly optimistic |
-| `bootstrap.n_boot`, `bootstrap.seed`        | 2000, 0                                                          |                                                                         |
-
-## 11. Data source, credit and licence
+| `bootstrap.n_boot`, `bootstrap.seed`        | 2000, 0                                                          | seed is separate from `cv.seeds`                                        |
+| `reasoning.n_samples`                       | 5                                                                | LLM attempts per run; a finding is kept if ≥ half of them agree         |
+| `reasoning.temperature`, `reasoning.top_p`  | 0.8, 0.95                                                        | sampling randomness for the attempts (refine uses 0.2, writer uses 0)   |
+| `reasoning.refine_rounds`                   | 1                                                                | how often failed claims are sent back for fixing; 0 turns it off        |
+## 12. Data source, credit and licence
 * Dataset: *Lipophilicity*, MoleculeNet (Wu et al., 2018, "MoleculeNet: a benchmark for molecular machine learning", *Chemical Science*), distributed through DeepChem; original measurements by AstraZeneca, deposited in ChEMBL (CHEMBL3301361).
 
 * Tools: RDKit, scikit-learn, pandas, scipy, Google Gemini API (`google-genai`).
