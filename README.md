@@ -42,17 +42,11 @@ RDKit must come from **conda**. A pip install can fail with confusing errors on 
 ```bash
 
 conda create -n logd python=3.12 -y # any recent Python (3.11+) should do: pandas 3 / numpy 2 need it
-
 conda activate logd
-
 conda install -c conda-forge rdkit=2026.09.1 -y # conda writes the month zero-padded
-
 # everything else via pip, without the rdkit line (conda already installed it):
-
 grep -v -E "^(rdkit|appnope|torch)" requirements.txt > requirements_pip.txt # macOS/Linux; on Windows delete those lines by hand
-
 pip install -r requirements_pip.txt python-dotenv google-genai
-
 ```
 
 
@@ -104,7 +98,7 @@ python scripts/run_all.py --force all # rerun everything
 | 1    | `01_build_data.py`      | Cleans molecules, merges duplicates, adds scaffolds, builds features, prints a data report                                    | `molecules.parquet`, `features.parquet` |
 | 3    | `02_cv_ladder.py`       | Cross-validates the model ladder on random and scaffold folds, bootstraps pairwise differences, tests the "I don't know" flag | `oof.parquet` + printed tables          |
 | 4    | `03_analysis_interp.py` | Permutation importance, near-copy grouping, five hypothesis checks                                                            | `reports/*.csv`                         |
-| 5    | `04_llm_summary.py`     | Packs the checked facts into JSON and has an LLM word them                                                                    | `xai_facts.json`, `xai_summary.txt`     |
+| 5    | `04_reasoning.py`     | Packs the checked facts into JSON and has an LLM word them                                                                    | `reasoning.json`   |
 
 ## 6. Working with chemistry data: tools and concepts
 
@@ -131,25 +125,17 @@ Illustrative only; it mirrors what `src/data.py` and `src/features.py` do.
 ```python
 
 from rdkit import Chem
-
 from rdkit.Chem import Descriptors, rdFingerprintGenerator
-
 from rdkit.Chem.MolStandardize import rdMolStandardize
-
 from rdkit.Chem.Scaffolds import MurckoScaffold
 
   
 
 mol = Chem.MolFromSmiles("CC(=O)Oc1ccccc1C(=O)O.[Na]") # text -> molecule object (None if invalid)
-
 parent = rdMolStandardize.LargestFragmentChooser().choose(mol) # drop the counter-ion
-
 smiles = Chem.MolToSmiles(parent) # canonical form: one string per structure
-
 scaffold = MurckoScaffold.MurckoScaffoldSmiles(mol=parent) # family label ("c1ccccc1" for this one)
-
 desc = Descriptors.CalcMolDescriptors(parent) # dict of ~200 numbers -> d_* columns
-
 fp = rdFingerprintGenerator.GetMorganGenerator(radius=2, fpSize=1024).GetFingerprintAsNumPy(parent) # 1,024 bits -> fp_* columns
 
 ```
@@ -299,7 +285,5 @@ both purely as column names.
 | `reasoning.refine_rounds`                   | 1                                                                | how often failed claims are sent back for fixing; 0 turns it off        |
 ## 12. Data source, credit and licence
 * Dataset: *Lipophilicity*, MoleculeNet (Wu et al., 2018, "MoleculeNet: a benchmark for molecular machine learning", *Chemical Science*), distributed through DeepChem; original measurements by AstraZeneca, deposited in ChEMBL (CHEMBL3301361).
-
 * Tools: RDKit, scikit-learn, pandas, scipy, Google Gemini API (`google-genai`).
-
-* Code licence: add your choice (e.g. MIT). Check the dataset's own terms before redistributing the data.
+* Code licence:  MIT.
