@@ -126,6 +126,7 @@ Each rung changes one thing, so comparisons are interpretable. Hyperparameters a
 | `B2_knn_fp` | fingerprint | Does "copy the 5 most similar molecules" work? |
 | `HGB_desc` / `HGB_fp` / `HGB_both` | desc / fp / both | Which representation carries the signal? (same settings) |
 | `MLP_both` | both | Does a small neural net beat trees on ~4,000 molecules? |
+
 **Evaluation:** 5-fold CV × 3 seeds, random and scaffold splits. Every molecule gets one out-of-fold prediction per model (`oof.parquet`). "Is A better than B?" is tested with a **paired bootstrap over scaffold families** (2,000 resamples, 95% CI).
 ## 4. Results (RMSE in logD units, scaffold split unless stated)
 

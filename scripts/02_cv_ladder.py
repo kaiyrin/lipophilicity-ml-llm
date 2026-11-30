@@ -21,8 +21,8 @@ PAIRS = [("HGB_both", "HGB_desc"),         # does the fingerprint add anything?
          ("HGB_desc", "B1_ridge_desc"),    # trees vs linear (same features)
          ("HGB_fp", "B2_knn_fp"),          # learned rules vs copy neighbours (same features)
          ("MLP_both", "HGB_both")]         # neural net vs trees (same features)
-REP = Path(__file__).resolve().parents[1] / "reports"   # <project>/reports, wherever you run it from
-REP.mkdir(exist_ok=True)
+rep = Path(cfg["paths"]["reports"])                    # same config as every other path in this script
+rep.mkdir(parents=True, exist_ok=True)            # fresh clone: folder may not exist yet
 def nn_jaccard(train_fp, test_fp):
     """For each test molecule: Jaccard similarity to its most similar training molecule."""
     A, B = train_fp.astype(np.float32), test_fp.astype(np.float32)   # bool @ bool would stay bool
@@ -43,15 +43,6 @@ X = feats.drop(columns="mol_id")                       # all features, stays a D
 y = mols.logd.to_numpy()
 scaffolds = mols.scaffold.to_numpy()
 fp = X.filter(regex="^fp_").to_numpy(dtype=bool)       # only for the similarity flag
-
-# -Check on KFold and scaffold folds: the first test fold should be different for each seed, otherwise the repeats are useless
-first = {}
-for seed in SEEDS:
-    folds = list(scaffold_folds(scaffolds, N_SPLITS, seed))
-    first[seed] = np.sort(folds[0][1])
-    print(f"seed {seed}: test sizes {[len(te) for _, te in folds]}, first test ids {first[seed][:5]}")
-if len(SEEDS) > 1 and all(np.array_equal(first[SEEDS[0]], first[s]) for s in SEEDS[1:]):
-    print("WARNING: scaffold folds identical for every seed -> repeats only change the MLP")
 
 # Split => seed => fold => model => train on tr, predict on te, record y, pred, max_sim
 rows, alphas_used = [], []
@@ -108,8 +99,9 @@ for a, b in PAIRS:
         print(f"{a:10s} vs {b:14s}", (d, lo, hi, verdict))
         pairs.append({"A": a, "B": b, "diff": float(d), "lo": float(lo), "hi": float(hi), "verdict": verdict})
 
-(REP / "pair_tests.json").write_text(json.dumps(pairs, indent=1))
-print(f"pair tests -> {REP / 'pair_tests.json'}")
+
+(rep / "pair_tests.json").write_text(json.dumps(pairs, indent=1))
+print(f"pair tests -> {rep / 'pair_tests.json'}")
 # Nearest-neighbour Jaccard similarity to the training set, for each test molecule. The median and 10th percentile are reported for each split type.
 for s in ("random", "scaffold"):
     ns = oof[(oof.split == s) & (oof.model == "HGB_both")].nn_sim
